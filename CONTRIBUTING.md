@@ -1,20 +1,20 @@
-# Katkı
+# Contributing
 
-Büyük bir değişiklikten önce issue açıp konuşalım. Güvenlik açıkları için [SECURITY.md](SECURITY.md) dosyasına bakın.
+Open an issue before starting on a large change so we can discuss it. For vulnerabilities, see [SECURITY.md](SECURITY.md).
 
-## Kurallar
+## Rules
 
-- Framework, Composer paketi, npm, derleme adımı, CDN ve takip kodu eklenmez.
-- Arayüz, e-postalar ve hata mesajları Türkçe, kod içi adlar İngilizcedir.
-- Testlerde yalnızca `example.com` adresleri ve sahte anahtarlar kullanılır.
-- Mektup metni hiçbir loga, hata mesajına veya API yanıtına yazılmaz.
-- Toplanan veri veya saklama süresi değişirse `public/index.html` içindeki aydınlatma metni de değişir.
+- Do not add a framework, Composer package, npm, build step, CDN or tracking code.
+- The interface, emails and error messages are in Turkish. Names in the code are in English.
+- Tests use only `example.com` addresses and throwaway keys.
+- Never write the text of a letter to a log, an error message or an API response.
+- If you change what data is collected or how long it is kept, update the privacy notice in `public/index.html` as well.
 
-## Şema değişikliği
+## Schema changes
 
-`src/db.php` içindeki `MIGRATIONS` listesine yeni bir numara ekleyin; yayımlanmış bir migration'ı değiştirmeyin. Deploy sırasında eski ve yeni sürüm kısa süre aynı veritabanını kullanır. Bu yüzden yeni migration bir önceki sürümle uyumlu olmalıdır: önce yeni alan eklenir, eski alan ancak sonraki sürümde kaldırılır.
+Add a new number to the `MIGRATIONS` list in `src/db.php`, and never edit a migration that has been released. During a deploy, the old and new versions briefly use the same database, so each migration must stay compatible with the previous version. Add the new column first, and remove the old one only in a later release.
 
-## Pull request öncesinde
+## Before opening a pull request
 
 ```sh
 docker compose exec app php tests/run.php
@@ -22,4 +22,4 @@ bash tests/docker.sh
 bash tests/secrets.sh
 ```
 
-Katkılarınız AGPL-3.0 lisansıyla yayımlanır.
+Contributions are published under the AGPL-3.0 license.

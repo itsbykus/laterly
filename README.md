@@ -138,7 +138,7 @@ There is no framework, Composer package, npm, build step, CDN, web font or track
 | Account discovery | A sign-in request gets the same response whether or not the address has letters |
 | Capsule ID | A tracking number only. It gives no access to anything by itself |
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md) (in Turkish).
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ### Limits you should know about
 
@@ -291,7 +291,7 @@ bash tests/secrets.sh                       # secret scan, run before every comm
 
 With PHP 8.4 or later installed, `php tests/run.php` also works without Docker.
 
-CI builds the image and runs all three scripts on every pull request. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md) (in Turkish).
+CI builds the image and runs all three scripts on every pull request. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Running your own fork
 
