@@ -6,8 +6,11 @@
 
 Self-hosted, with no accounts and no passwords.
 
+Live in Turkish at **[laterly.tr](https://laterly.tr)**
+
+[![Site: laterly.tr](https://img.shields.io/badge/site-laterly.tr-a01f45)](https://laterly.tr)
 [![CI](https://github.com/itsbykus/laterly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsbykus/laterly/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-a01f45)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-1a2b49)](LICENSE)
 ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-1a2b49)
 ![Storage: SQLite](https://img.shields.io/badge/storage-SQLite-1a2b49)
 ![Package dependencies: 0](https://img.shields.io/badge/package_dependencies-0-1a2b49)
