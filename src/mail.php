@@ -60,7 +60,7 @@ final class HttpMailer implements Mailer
             'Authorization: Bearer ' . $this->apiKey,
             'Content-Type: application/json',
             // Resend rejects requests without a User-Agent.
-            'User-Agent: gelecege-mektup/1.0',
+            'User-Agent: laterly/1.0',
         ];
         if ($message->idempotencyKey !== null) {
             $headers[] = 'Idempotency-Key: ' . $message->idempotencyKey;

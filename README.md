@@ -1,153 +1,312 @@
-# Geleceğe Mektup
+<div align="center">
 
-Bugün bir mektup yazın, seçtiğiniz tarihte e-postayla teslim edilsin. Üyelik ve şifre yoktur; mektup, e-postaya gelen 6 haneli kodla mühürlenir. Aynı yolla girilen “Mektuplarım” bölümünde teslim tarihi değiştirilebilir veya mektup iptal edilebilir.
+# Laterly
 
-PHP, SQLite ve sade HTML/CSS/JavaScript ile yazılmıştır. Framework, Composer paketi, npm, CDN ve takip kodu yoktur.
+**Write a letter today. It arrives by email on the date you choose, up to 10 years from now.**
 
-## Bilmeniz gereken sınırlar
+Self-hosted, with no accounts and no passwords.
 
-- **Şifreleme anahtarı kaybolursa mektuplar kurtarılamaz.** Anahtarı veritabanı yedeklerinden ayrı bir yerde saklayın.
-- Mektuplar sunucuda şifreli saklanır ve teslim edilmek üzere sistem tarafından açılır. Uçtan uca şifreleme yoktur: sunucuya ve anahtara erişen kişi mektupları okuyabilir.
-- Mektup teslim edilirken tam metin e-posta servisinden geçer.
-- “Gönderildi”, e-posta servisinin mesajı kabul ettiği anlamına gelir. Gelen kutusuna ulaştığını göstermez.
-- Uygulama tek sunucuda çalışır. `/data` yerel diskte olmalıdır; NFS gibi ağ diskleri desteklenmez.
-- Yazdığı adrese erişemeyen kişi o mektupları yönetemez. Bunun için alternatif bir yol yoktur.
-- Mektubun gidebilmesi için alan adı, e-posta hesabı ve sunucu teslim gününde de çalışıyor olmalıdır.
+[![CI](https://github.com/itsbykus/laterly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsbykus/laterly/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-a01f45)](LICENSE)
+![PHP 8.5](https://img.shields.io/badge/PHP-8.5-1a2b49)
+![Storage: SQLite](https://img.shields.io/badge/storage-SQLite-1a2b49)
+![Package dependencies: 0](https://img.shields.io/badge/package_dependencies-0-1a2b49)
 
-## Yerel kurulum
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/write-dark.png">
+  <img src="docs/write-light.png" width="760" alt="The writing page: a letter on ruled paper, with a postmark in the corner showing the delivery date, 1 January 2032">
+</picture>
 
-Docker gerekir.
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Configuration](#configuration) · [Deploy on Coolify](#deploy-on-coolify) · [Backups](#backups)
+
+</div>
+
+> [!NOTE]
+> The interface, emails and error messages are in Turkish. The site shows the name set in `APP_NAME`, which is “Geleceğe Mektup” (“Letter to the Future”) by default. Code and this README are in English.
+
+## Features
+
+- Write up to 20,000 characters, from a blank page or one of seven templates, and pick any date from tomorrow to 10 years ahead.
+- Send the letter to yourself or to someone else. Recipients get an ordinary email and never need an account.
+- Seal the letter with a 6-digit code sent to your email address. The same kind of code signs you in later.
+- See your waiting letters, change a delivery date, cancel a letter, or move everything to a new email address.
+- Failed deliveries are retried four times over about four days. If the server was down on the delivery date, the letter goes out once it is back.
+- Once a year, writers are asked whether the addresses on their waiting letters are still in use.
+- Every delivered letter has a link that stops all further letters from the site to that recipient.
+- The page works with a keyboard and announces errors to screen readers. It has light and dark themes and fits screens down to 360 pixels wide.
+
+<div align="center">
+<table>
+  <tr>
+    <td><img src="docs/code.png" width="240" alt="Phone screen asking for the 6-digit code"></td>
+    <td><img src="docs/sealed.png" width="240" alt="Phone screen confirming the sealed letter with its delivery date and Capsule ID"></td>
+    <td><img src="docs/my-letters.png" width="240" alt="Phone screen listing three waiting letters with buttons to change the date or cancel"></td>
+  </tr>
+  <tr>
+    <td align="center">Enter the code</td>
+    <td align="center">The letter is sealed</td>
+    <td align="center">Manage it later</td>
+  </tr>
+</table>
+</div>
+
+## Quick start
+
+You need Docker.
 
 ```sh
+git clone https://github.com/itsbykus/laterly.git
+cd laterly
 cp .env.example .env
-openssl rand -base64 32   # ENCRYPTION_KEYS=k1:<çıktı>
-openssl rand -base64 32   # HMAC_KEY=<çıktı>
+openssl rand -base64 32   # put in .env as ENCRYPTION_KEYS=k1:<output>
+openssl rand -base64 32   # put in .env as HMAC_KEY=<output>
 docker compose up --build
 ```
 
-İki anahtar farklı olmalıdır. `openssl` yoksa aynı işi `docker run --rm php:8.5-apache php -r 'echo base64_encode(random_bytes(32)), "\n";'` yapar.
+The two keys must be different. If you don't have `openssl`, generate a key with:
 
-Site http://localhost:8080 adresinde açılır. Yerelde e-posta gönderilmez; kodlar ve mektuplar dosyaya yazılır. En yenisini görmek için:
+```sh
+docker run --rm php:8.5-apache php -r 'echo base64_encode(random_bytes(32)), "\n";'
+```
+
+Open http://localhost:8080. No email leaves your machine in local mode; codes and letters are written to files instead. To read the latest one:
 
 ```sh
 docker compose exec app sh -c 'cat "$(ls -t /data/dev-mail/*.txt | head -1)"'
 ```
 
-### Testler
+## How it works
 
-```sh
-docker compose exec app php tests/run.php   # uygulama testleri
-bash tests/docker.sh                        # imaj, kalıcılık ve eşzamanlılık denetimleri
-bash tests/secrets.sh                       # her commit ve push öncesinde: gizli değer taraması
+```mermaid
+sequenceDiagram
+    actor W as Writer
+    participant L as Laterly
+    participant M as Mail service
+    actor R as Recipient
+    W->>L: Letter, date and addresses
+    L->>L: Encrypt and store as pending
+    L->>M: 6-digit code
+    M->>W: Code
+    W->>L: Enter the code
+    L->>M: Summary without the letter text
+    M->>W: Capsule ID and delivery date
+    Note over L: Waits until the delivery date
+    L->>L: Decrypt after 09:00 Istanbul time
+    L->>M: Full letter
+    M->>R: Letter
 ```
 
-PHP 8.4 veya üstü kuruluysa uygulama testleri Docker olmadan da çalışır: `php tests/run.php`
+A letter moves through these states:
 
-## Ortam değişkenleri
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> pending: written
+    pending --> sealed: correct code
+    pending --> [*]: not confirmed in 48 hours
+    sealed --> sending: delivery date
+    sealed --> [*]: cancelled
+    sending --> sent: accepted by mail service
+    sending --> sealed: error, will retry
+    sending --> failed: 5th error or blocked recipient
+    failed --> sealed: new date chosen
+    sent --> [*]: after 30 days
+    failed --> [*]: after 30 days
+```
 
-| Değişken | Açıklama |
+Retries wait 1, 6, 24 and 72 hours. When a letter fails for good, the writer is told and has 30 days to choose a new date.
+
+### Project layout
+
+```text
+public/       Web root: page, styles, script and the single API entry point (api.php)
+src/          Configuration, database, encryption, codes, letters, delivery
+bin/          Scheduled tasks and backup tools
+templates/    Email texts and the page for blocking letters
+docker/       Apache configuration and entrypoint
+tests/        Application tests, container checks, secret scan
+```
+
+There is no framework, Composer package, npm, build step, CDN, web font or tracking code. All persistent data lives under `/data`.
+
+## Security and privacy
+
+| Area | What Laterly does |
 |---|---|
-| `APP_ENV` | `production` veya `local` |
-| `APP_NAME`, `APP_URL` | Site adı ve adresi. `APP_URL` tarayıcıdaki adresle birebir aynı olmalıdır, sonunda `/` olmaz |
-| `SOURCE_URL` | Sayfa altındaki kaynak kod bağlantısı. AGPL gereği çalışan sürümün kaynağını göstermelidir |
-| `CONTROLLER_NAME`, `CONTROLLER_EMAIL` | Aydınlatma metnindeki veri sorumlusu |
-| `MAIL_DRIVER` | `log` (yalnızca yerel) veya `http` (Resend) |
-| `MAIL_FROM`, `MAIL_API_KEY` | Gönderen adresi ve Resend API anahtarı |
-| `ENCRYPTION_KEYS`, `ACTIVE_KEY_ID` | `kimlik:base64` listesi ve yeni mektuplarda kullanılacak kimlik |
-| `HMAC_KEY` | Kod, oturum ve adres özetlerinin anahtarı |
-| `TRUSTED_PROXIES` | Vekil sunucunun ağı, ör. `10.0.1.0/24`. Yanlışsa IP sınırı bütün ziyaretçileri tek kişi sayar |
-| `HEARTBEAT_URL` | İsteğe bağlı. Hatasız her `send.php` çalışmasından sonra çağrılır |
-| `BACKUP_KEEP` | İsteğe bağlı. Tutulacak yedek sayısı, varsayılan 14 |
-| `RATE_CODE_COOLDOWN_SECONDS` | İsteğe bağlı. Aynı adrese iki kod arasındaki süre, varsayılan 60 |
-| `RATE_CODES_PER_EMAIL_HOUR`, `RATE_CODES_PER_IP_HOUR` | İsteğe bağlı. Saatlik kod sınırı, varsayılan 5 ve 20 |
-| `RATE_SEALS_PER_SENDER_DAY`, `RATE_SEALS_PER_RECIPIENT_DAY` | İsteğe bağlı. Günlük mühür sınırı, varsayılan 5 ve 3. Kişinin kendine yazdıkları da alıcı sınırına girer |
+| Letter text | Stored encrypted with XChaCha20-Poly1305, using a new nonce per letter. The ciphertext is bound to its record and cannot be decrypted if moved to another one |
+| Codes | Valid for 10 minutes, single use, at most 5 attempts. Only a keyed hash is stored |
+| Sessions | `HttpOnly`, `Secure`, `SameSite=Strict` cookie that expires after 30 idle minutes |
+| Requests | `Origin` check, JSON-only `POST`, prepared SQL statements |
+| Browser | A CSP that forbids inline scripts and styles, plus `nosniff`, `no-referrer` and a framing ban |
+| Abuse limits | Codes per address and per IP, letters per sender and per recipient |
+| Account discovery | A sign-in request gets the same response whether or not the address has letters |
+| Capsule ID | A tracking number only. It gives no access to anything by itself |
 
-Üretimde isteğe bağlı olanlar dışındaki bütün değişkenler zorunludur. Biri eksikse, `/data` bağlı değilse veya anahtarlar veritabanıyla uyuşmuyorsa konteyner nedenini yazıp durur.
+To report a vulnerability, see [SECURITY.md](SECURITY.md) (in Turkish).
 
-### Şifreleme anahtarını yenileme
+### Limits you should know about
 
-Eski anahtarı silmeden yenisini ekleyin ve etkin kimliği değiştirin: `ENCRYPTION_KEYS=k1:...,k2:...` ve `ACTIVE_KEY_ID=k2`. Eski anahtarla yazılmış son mektup silinene kadar `k1` listede kalmalıdır; bu 10 yıldan uzun sürebilir. `HMAC_KEY` değiştirilemez.
+> [!WARNING]
+> **If you lose the encryption key, the letters cannot be recovered.** Keep the key somewhere other than the database backups.
 
-## E-posta servisi
+- Encryption is not end to end. The server decrypts each letter to deliver it, so anyone with access to both the server and the key can read the letters.
+- The full text of a letter passes through the mail service on delivery.
+- “Sent” means the mail service accepted the message. It does not confirm that the letter reached an inbox.
+- Laterly runs on one server. `/data` must be on a local disk; network disks such as NFS are not supported.
+- Someone who loses access to the address they wrote from can no longer manage those letters. There is no other way in.
+- The domain, the mail account and the server must still be working on the delivery date.
 
-`http` sürücüsü [Resend](https://resend.com/docs/api-reference/emails/send-email) için yazılmıştır. Başka bir servis için `src/mail.php` içindeki `HttpMailer` sınıfını ve `public/index.html` içindeki aydınlatma metnini değiştirin.
+### Retention
 
-1. Resend'de gönderen alan adını ekleyin ve verdiği **SPF** ve **DKIM** kayıtlarını DNS'e girin.
-2. Alan adı için bir **DMARC** kaydı ekleyin (`_dmarc` adında TXT). İzlemek için `v=DMARC1; p=none; rua=mailto:<adresiniz>` ile başlayın, raporlar temizse `quarantine` değerine geçin.
-3. Yalnızca gönderim izni olan bir API anahtarı oluşturun.
-4. Planın günlük ve aylık gönderim kotasını kontrol edin. Yılbaşı gibi günlerde çok sayıda mektup aynı gün gidebilir. Kota hatası da başarısız deneme sayılır; beşinci denemeden sonra mektup `failed` olur.
-5. Yayına almadan önce kendi adresinize kod göndererek deneyin.
+| Record | Kept for |
+|---|---|
+| Letter never confirmed with a code | 48 hours |
+| Sealed letter | Until delivered or cancelled |
+| Sent or failed letter | 30 days |
+| Rate limit records | 48 hours |
+| Recipient blocks and hashes of block links | Indefinitely |
+| Backups | The latest 14 |
 
-## Coolify kurulumu
+A daily maintenance task removes expired records.
 
-1. **Kaynak:** GitHub App ile depoyu bağlayın. `main` dalını ve **Dockerfile** build pack'ini seçin. `compose.yaml` yalnızca yerel geliştirme içindir.
-2. **Ağ:** **Ports Exposes** alanına `8080` yazın. Alan adını `https://` ile girin. Sunucuda port yayımlamayın; bu, kesintisiz güncellemeyi kapatır.
-3. **Kalıcı alan, ilk deploy'dan önce:** **Persistent Storage > Add > Volume Mount** ile adlandırılmış bir volume ekleyin, **Destination Path** `/data` olsun. Volume yoksa konteyner başlamaz.
-4. **Ortam değişkenleri:** Yukarıdaki tabloyu girin. Hepsinde **Build time** ayarını **Not available during build** yapın. `TRUSTED_PROXIES` için sunucuda `docker network inspect coolify` komutunun gösterdiği `Subnet` değerini kullanın. Alan adı Cloudflare gibi ikinci bir vekilin arkasındaysa IP sınırı ziyaretçi yerine o vekilin adresini sayar; “DNS only” kullanın.
-5. **Sağlık denetimi:** Coolify'daki **Healthcheck** sayfasını kapalı tutun. Açık olursa imajdaki `HEALTHCHECK` devre dışı kalır.
-6. **Zamanlanmış görevler:** **Scheduled Tasks** bölümünde ekleyin. Saatler sunucunun saat dilimine göredir. İstanbul saatiyle 09:00 denetimi `send.php` içindedir.
+## Configuration
 
-   | Görev | Komut | Sıklık | Timeout |
+All settings are environment variables. They come from `.env` locally and from Coolify in production.
+
+| Variable | Description |
+|---|---|
+| `APP_ENV` | `production` or `local` |
+| `APP_NAME`, `APP_URL` | Site name and address. `APP_URL` must match the address in the browser exactly, without a trailing `/` |
+| `SOURCE_URL` | Source code link in the page footer. Under the AGPL it should point to the source of the version you run |
+| `CONTROLLER_NAME`, `CONTROLLER_EMAIL` | Data controller named in the privacy notice |
+| `MAIL_DRIVER` | `log` (local only) or `http` (Resend) |
+| `MAIL_FROM`, `MAIL_API_KEY` | Sender address and Resend API key |
+| `ENCRYPTION_KEYS`, `ACTIVE_KEY_ID` | List of `id:base64` keys, and the id used for new letters |
+| `HMAC_KEY` | Key for hashing codes, sessions and addresses |
+| `TRUSTED_PROXIES` | Network of the reverse proxy, e.g. `10.0.1.0/24`. If it is wrong, the per-IP limit treats all visitors as one |
+
+Production needs every variable in this table. If one is missing, `/data` is not mounted or the keys don't match the database, the container prints the reason and stops.
+
+<details>
+<summary><strong>Optional settings</strong></summary>
+
+| Variable | Default | Description |
+|---|---|---|
+| `HEARTBEAT_URL` | none | Called after every `send.php` run that had no errors |
+| `BACKUP_KEEP` | 14 | Number of backups to keep |
+| `RATE_CODE_COOLDOWN_SECONDS` | 60 | Wait between two codes to the same address |
+| `RATE_CODES_PER_EMAIL_HOUR` | 5 | Codes per address per hour |
+| `RATE_CODES_PER_IP_HOUR` | 20 | Codes per IP per hour |
+| `RATE_SEALS_PER_SENDER_DAY` | 5 | Letters per sender per day |
+| `RATE_SEALS_PER_RECIPIENT_DAY` | 3 | Letters per recipient per day, including letters to yourself |
+
+</details>
+
+<details>
+<summary><strong>Rotating the encryption key</strong></summary>
+
+Add the new key without removing the old one, then switch the active id: `ENCRYPTION_KEYS=k1:...,k2:...` and `ACTIVE_KEY_ID=k2`. Keep `k1` in the list until the last letter written with it has been deleted, which can take more than 10 years.
+
+`HMAC_KEY` cannot be changed.
+
+</details>
+
+## Email
+
+The `http` driver is written for [Resend](https://resend.com/docs/api-reference/emails/send-email). To use another service, change the `HttpMailer` class in `src/mail.php` and the privacy notice in `public/index.html`.
+
+1. Add your sending domain in Resend and create the **SPF** and **DKIM** records it gives you.
+2. Add a **DMARC** record (a TXT record named `_dmarc`). Start with `v=DMARC1; p=none; rua=mailto:<your address>` and move to `quarantine` once the reports look clean.
+3. Create an API key that can only send.
+4. Check the daily and monthly quotas of your plan, because many letters can fall on the same day, such as New Year's Day. A quota error counts as a failed attempt, and a letter is marked `failed` after the fifth.
+5. Send a code to your own address before you open the site to others.
+
+## Deploy on Coolify
+
+1. **Source:** connect the repository through a GitHub App, then choose the `main` branch and the **Dockerfile** build pack. `compose.yaml` is for local development only.
+2. **Network:** set **Ports Exposes** to `8080` and enter the domain with `https://`. Don't publish a port on the host, since that turns off rolling updates.
+3. **Storage, before the first deploy:** go to **Persistent Storage > Add > Volume Mount** and add a named volume with **Destination Path** `/data`. The container refuses to start without it.
+4. **Environment variables:** enter the variables from [Configuration](#configuration) and set **Build time** to **Not available during build** for all of them. For `TRUSTED_PROXIES`, use the `Subnet` shown by `docker network inspect coolify` on the server. If the domain also sits behind a second proxy such as Cloudflare, the per-IP limit counts that proxy instead of the visitor, so use “DNS only”.
+5. **Health check:** leave Coolify's own **Healthcheck** disabled. Enabling it overrides the `HEALTHCHECK` in the image.
+6. **Scheduled tasks:** add these under **Scheduled Tasks**. Times follow the server's time zone; `send.php` itself checks for 09:00 in Istanbul.
+
+   | Task | Command | Frequency | Timeout |
    |---|---|---|---|
-   | Teslimat | `php /app/bin/send.php` | `7 * * * *` | 300 |
-   | Bakım | `php /app/bin/maintain.php` | `23 3 * * *` | 300 |
-   | Yedek | `php /app/bin/backup.php` | `41 2 * * *` | 300 |
+   | Delivery | `php /app/bin/send.php` | `7 * * * *` | 300 |
+   | Maintenance | `php /app/bin/maintain.php` | `23 3 * * *` | 300 |
+   | Backup | `php /app/bin/backup.php` | `41 2 * * *` | 300 |
 
-7. **Bildirimler:** Görev hatası bildirimlerini açın. **Coolify, 10 kez üst üste ve 24 saatten uzun süre başarısız olan görevi kendiliğinden kapatır.** Kapanan teslimat görevi mektup göndermez. Hatayı giderdikten sonra görevin açık olduğunu kontrol edin ve gerekiyorsa **Enable** deyin. `HEARTBEAT_URL` ile dışarıdan izlemek bu durumu da yakalar.
-8. **Otomatik deploy:** **Advanced > Deployment > Auto deploy** ayarını **Deploy on push (webhooks)** yapın. Coolify CI sonucunu beklemez, bu yüzden önce aşağıdaki dal korumasını kurun.
-9. **Preview deployment'ları kapalı tutun.** Depo herkese açıktır; yabancı bir pull request sunucunuzda kod çalıştırabilir.
-10. **Sunucu dışı yedek:** Aşağıdaki bölümü uygulayın ve geri yüklemeyi bir kez deneyin.
-11. **Geri dönme:** Kötü bir sürümde **Rollback** ile önceki imaja dönün. Bu işlem veritabanını geri almaz. Migration'lar bir önceki sürümle uyumlu yazıldığı için buna gerek yoktur.
+7. **Notifications:** turn on notifications for failed tasks. Monitoring from outside with `HEARTBEAT_URL` also catches a task that has stopped running.
+8. **Automatic deploys:** set **Advanced > Deployment > Auto deploy** to **Deploy on push (webhooks)**. Coolify does not wait for CI, so set up [branch protection](#running-your-own-fork) first.
+9. **Preview deployments:** keep them off. The repository is public, and a stranger's pull request could run code on your server.
+10. **Off-site backups:** follow [Backups](#backups) and test a restore once.
+11. **Rolling back:** use **Rollback** to return to an earlier image. It does not touch the database, and it doesn't need to: each migration stays compatible with the previous version.
 
-## Yedekler
+> [!IMPORTANT]
+> Coolify disables a task after 10 failures in a row if the first of them is more than 24 hours old. A disabled delivery task sends no letters. After fixing the cause, check the task and press **Enable** if needed.
 
-`backup.php`, çalışan veritabanının tutarlı bir kopyasını `/data/backups/app-TARİH.sqlite` olarak yazar ve son 14 yedeği tutar. Migration'dan önce de otomatik yedek alınır.
+### Before you go live
 
-- **Yedekleri sunucu dışındaki özel bir alana da kopyalayın.** Volume ile aynı diskteki yedek, disk bozulunca kaybolur.
-- Canlı `app.sqlite` dosyasını kopyalamak yedek değildir; son işlemler eksik veya dosya bozuk olabilir. Yalnızca `backups/` klasörünü kopyalayın.
-- **Şifreleme anahtarını yedeklerden ayrı saklayın.** İkisi birlikte sızarsa mektuplar okunur. Anahtar kaybolursa hiçbir yedek açılamaz.
-- Silinen mektuplar, yedeklerin süresi dolana kadar yedeklerde kalır. Sunucu dışındaki kopyalar için de bir süre belirleyin.
+The privacy notice on the site is a **draft** written for Turkish data protection law (KVKK) and still contains `[DOLDUR]` (“fill in”) fields. Complete them and have a lawyer review the text. Update it whenever retention periods or the mail service change.
 
-En yeni yedeğin açılıp okunabildiğini doğrulamak için:
+## Backups
+
+`backup.php` writes a consistent copy of the live database to `/data/backups/app-<timestamp>.sqlite` and keeps the latest 14. A backup is also taken before each migration.
+
+- **Copy the backups to a private location off the server.** A backup on the same disk as the volume is lost with that disk.
+- Copy only the `backups/` folder. A copy of the live `app.sqlite` may be corrupt or miss recent changes.
+- **Store the encryption key separately.** Anyone holding both can read the letters, and without the key no backup can be decrypted.
+- Deleted letters remain in backups until those backups expire. Set an expiry for your off-site copies too.
+
+To check that a backup opens and every letter in it decrypts, run this in the container. Without an argument it uses the latest backup:
 
 ```sh
 php /app/bin/restore-check.php
 php /app/bin/restore-check.php /data/backups/app-20300101-024100.sqlite
 ```
 
-### Yedekten dönme
+<details>
+<summary><strong>Restoring a backup</strong></summary>
 
-Yedekten sonraki değişiklikler kaybolur: yeni mektuplar silinir, iptal edilenler geri gelir ve o arada teslim edilenler yeniden gönderilir.
+Everything after the backup is lost: newer letters disappear, cancelled letters come back, and letters delivered in the meantime are sent again.
 
-1. Coolify'da uygulamayı durdurun.
-2. Sunucuda dosyaları değiştirin. Eski `-wal` ve `-shm` dosyaları kalırsa geri yüklenen veritabanı bozulur.
+1. Stop the application in Coolify.
+2. Swap the files on the server. Leftover `-wal` and `-shm` files would corrupt the restored database, so they are moved as well.
 
    ```sh
-   docker run --rm --user www-data -v VOLUME_ADI:/data php:8.5-apache sh -c '
+   docker run --rm --user www-data -v VOLUME_NAME:/data php:8.5-apache sh -c '
      cd /data &&
-     mkdir -p eski && mv app.sqlite* eski/ &&
-     cp backups/app-TARİH.sqlite app.sqlite'
+     mkdir -p old && mv app.sqlite* old/ &&
+     cp backups/app-TIMESTAMP.sqlite app.sqlite'
    ```
 
-3. Uygulamayı aynı anahtarlarla başlatın ve bir mektubun listede göründüğünü kontrol edin.
-4. Her şey yolundaysa `/data/eski` klasörünü silin.
+3. Start the application with the same keys and check that a letter shows up in the list.
+4. Delete `/data/old` once everything works.
 
-## GitHub ayarları
+</details>
 
-Coolify, `main` dalına gelen her şeyi yayına alır. **Settings > Rules > Rulesets** bölümünde `main` için şunları açın:
+## Development
 
-- Doğrudan push yerine pull request zorunluluğu
-- `test` denetiminin geçme zorunluluğu
-- Zorla push ve dal silme engeli
+```sh
+docker compose exec app php tests/run.php   # application tests
+bash tests/docker.sh                        # image, persistence and concurrency checks
+bash tests/secrets.sh                       # secret scan, run before every commit and push
+```
 
-**Settings > Advanced Security** bölümünde özel güvenlik bildirimini (private vulnerability reporting) ve gizli değer taramasını açın.
+With PHP 8.4 or later installed, `php tests/run.php` also works without Docker.
 
-Gizli bir değer push edildiyse silmek yetmez, anahtarı yenileyin.
+CI builds the image and runs all three scripts on every pull request. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md) (in Turkish).
 
-## Yayından önce
+### Running your own fork
 
-Sitedeki aydınlatma metni bir **taslaktır** ve `[DOLDUR]` alanları içerir. Yayından önce alanları doldurun ve metni bir hukukçuya inceletin. Saklama süreleri veya e-posta servisi değişirse metni de güncelleyin.
+Coolify deploys whatever reaches `main`. In your fork, open **Settings > Rules > Rulesets** and protect `main`:
 
-## Lisans
+- require a pull request before merging
+- require the `test` check to pass
+- block force pushes and branch deletion
 
-[AGPL-3.0](LICENSE). Değiştirilmiş bir sürümü başkalarına hizmet olarak sunarsanız kaynak kodunu da sunmanız gerekir.
+Under **Settings > Advanced Security**, also enable private vulnerability reporting and secret scanning. If a secret is ever pushed, deleting it is not enough; replace the key.
+
+## License
+
+[AGPL-3.0](LICENSE). You may use, change and host Laterly yourself. If you offer a modified version as a service, you must make its source code available to its users.
