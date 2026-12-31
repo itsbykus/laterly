@@ -11,7 +11,6 @@ final class Message
         public readonly string $text,
         public readonly string $html,
         public readonly ?string $replyTo = null,
-        public readonly ?string $idempotencyKey = null,
     ) {}
 }
 
@@ -35,42 +34,40 @@ final class LogMailer implements Mailer
     }
 }
 
-/** Resend: https://resend.com/docs/api-reference/emails/send-email */
+/** Brevo: https://developers.brevo.com/reference/send-transac-email */
 final class HttpMailer implements Mailer
 {
     public function __construct(
         private readonly string $apiKey,
-        private readonly string $from,
-        private readonly string $endpoint = 'https://api.resend.com/emails',
+        private readonly string $fromName,
+        private readonly string $fromEmail,
+        private readonly string $endpoint = 'https://api.brevo.com/v3/smtp/email',
     ) {}
 
     public function send(Message $message): void
     {
+        // Brevo reads {{ }}, {% %} and {# #} as template code, which would eat parts of a letter.
         $payload = [
-            'from' => $this->from,
-            'to' => [$message->to],
+            'sender' => ['name' => $this->fromName, 'email' => $this->fromEmail],
+            'to' => [['email' => $message->to]],
             'subject' => $message->subject,
-            'text' => $message->text,
-            'html' => $message->html,
+            'textContent' => preg_replace('/\{(?=[{%#])/', "{\u{2060}", $message->text),
+            'htmlContent' => str_replace('{', '&#123;', $message->html),
         ];
         if ($message->replyTo !== null) {
-            $payload['reply_to'] = $message->replyTo;
-        }
-        $headers = [
-            'Authorization: Bearer ' . $this->apiKey,
-            'Content-Type: application/json',
-            // Resend rejects requests without a User-Agent.
-            'User-Agent: laterly/1.0',
-        ];
-        if ($message->idempotencyKey !== null) {
-            $headers[] = 'Idempotency-Key: ' . $message->idempotencyKey;
+            $payload['replyTo'] = ['email' => $message->replyTo];
         }
 
         $curl = curl_init($this->endpoint);
         curl_setopt_array($curl, [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_HTTPHEADER => [
+                'api-key: ' . $this->apiKey,
+                'Accept: application/json',
+                'Content-Type: application/json',
+                'User-Agent: laterly/1.0',
+            ],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => 30,
@@ -83,15 +80,10 @@ final class HttpMailer implements Mailer
         if ($status >= 200 && $status < 300) {
             return;
         }
-        $name = json_decode($body, true)['name'] ?? '';
-        $name = is_string($name) ? preg_replace('/[^a-z_]/', '', $name) : '';
-        // Only successful requests are remembered, so this key was already accepted;
-        // the body differs because each attempt carries a fresh block link.
-        if ($status === 409 && $name === 'invalid_idempotent_request' && $message->idempotencyKey !== null) {
-            return;
-        }
         // The service's own message may contain addresses, so only its code is kept.
-        throw new MailError("E-posta servisi iletiyi kabul etmedi (HTTP $status $name).");
+        $code = json_decode($body, true)['code'] ?? '';
+        $code = is_string($code) ? preg_replace('/[^a-z_]/', '', $code) : '';
+        throw new MailError("E-posta servisi iletiyi kabul etmedi (HTTP $status $code).");
     }
 }
 
@@ -101,7 +93,7 @@ function make_mailer(Config $config): Mailer
         return new LogMailer($config->dataDir . '/dev-mail');
     }
     $name = trim(preg_replace('/[<>",;:@\\\\\p{C}]+/u', ' ', $config->appName));
-    return new HttpMailer($config->mailApiKey, "$name <{$config->mailFrom}>");
+    return new HttpMailer($config->mailApiKey, $name, $config->mailFrom);
 }
 
 /**
@@ -109,7 +101,7 @@ function make_mailer(Config $config): Mailer
  * Values are substituted in a single pass, so user text cannot inject placeholders.
  * Values whose name ends in "_url" become links in the HTML version.
  */
-function compose(App $app, string $template, string $to, array $values, ?string $replyTo = null, ?string $idempotencyKey = null): Message
+function compose(App $app, string $template, string $to, array $values, ?string $replyTo = null): Message
 {
     $values += ['app_name' => $app->config->appName, 'app_url' => $app->config->appUrl . '/'];
     $source = str_replace("\r\n", "\n", file_get_contents(__DIR__ . "/../templates/$template.txt"));
@@ -131,6 +123,5 @@ function compose(App $app, string $template, string $to, array $values, ?string 
             . '<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif;font-size:17px;line-height:1.6">'
             . $content . '</div></body></html>',
         $replyTo,
-        $idempotencyKey,
     );
 }

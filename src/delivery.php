@@ -48,7 +48,7 @@ function deliver(App $app, array $capsule): bool
             'written_on' => turkish_date($capsule['created_at']),
             'body' => decrypt_body($app->config, $capsule),
             'block_url' => $app->config->appUrl . '/api.php?action=block&token=' . create_block_token($app, $capsule['recipient_email']),
-        ], $capsule['sender_email'], 'letter-' . $capsule['id']));
+        ], $capsule['sender_email']));
     } catch (Throwable $e) {
         log_error("Teslim edilemedi {$capsule['id']}", $e);
         record_failure($app, $capsule, RETRY_DELAYS[$capsule['attempts']] ?? null);

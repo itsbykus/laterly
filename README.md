@@ -123,7 +123,7 @@ docker/       Apache configuration and entrypoint
 tests/        Application tests, container checks, secret scan
 ```
 
-There is no framework, Composer package, npm, build step, CDN, web font or tracking code. All persistent data lives under `/data`.
+There is no framework, Composer package, npm, build step, CDN or web font, and the site has no analytics or tracking code. All persistent data lives under `/data`.
 
 ## Security and privacy
 
@@ -146,7 +146,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 > **If you lose the encryption key, the letters cannot be recovered.** Keep the key somewhere other than the database backups.
 
 - Encryption is not end to end. The server decrypts each letter to deliver it, so anyone with access to both the server and the key can read the letters.
-- The full text of a letter passes through the mail service on delivery.
+- The full text of a letter passes through the mail service on delivery, and Brevo measures opens and clicks in the emails it sends.
 - “Sent” means the mail service accepted the message. It does not confirm that the letter reached an inbox.
 - Laterly runs on one server. `/data` must be on a local disk; network disks such as NFS are not supported.
 - Someone who loses access to the address they wrote from can no longer manage those letters. There is no other way in.
@@ -175,8 +175,8 @@ All settings are environment variables. They come from `.env` locally and from C
 | `APP_NAME`, `APP_URL` | Site name and address. `APP_URL` must match the address in the browser exactly, without a trailing `/` |
 | `SOURCE_URL` | Source code link in the page footer. Under the AGPL it should point to the source of the version you run |
 | `CONTROLLER_NAME`, `CONTROLLER_EMAIL` | Data controller named in the privacy notice |
-| `MAIL_DRIVER` | `log` (local only) or `http` (Resend) |
-| `MAIL_FROM`, `MAIL_API_KEY` | Sender address and Resend API key |
+| `MAIL_DRIVER` | `log` (local only) or `http` (Brevo) |
+| `MAIL_FROM`, `MAIL_API_KEY` | Sender address and Brevo API key |
 | `ENCRYPTION_KEYS`, `ACTIVE_KEY_ID` | List of `id:base64` keys, and the id used for new letters |
 | `HMAC_KEY` | Key for hashing codes, sessions and addresses |
 | `TRUSTED_PROXIES` | Network of the reverse proxy, e.g. `10.0.1.0/24`. If it is wrong, the per-IP limit treats all visitors as one |
@@ -209,13 +209,15 @@ Add the new key without removing the old one, then switch the active id: `ENCRYP
 
 ## Email
 
-The `http` driver is written for [Resend](https://resend.com/docs/api-reference/emails/send-email). To use another service, change the `HttpMailer` class in `src/mail.php` and the privacy notice in `public/index.html`.
+The `http` driver is written for [Brevo](https://developers.brevo.com/reference/send-transac-email). To use another service, change the `HttpMailer` class in `src/mail.php` and the privacy notice in `public/index.html`.
 
-1. Add your sending domain in Resend and create the **SPF** and **DKIM** records it gives you.
-2. Add a **DMARC** record (a TXT record named `_dmarc`). Start with `v=DMARC1; p=none; rua=mailto:<your address>` and move to `quarantine` once the reports look clean.
-3. Create an API key that can only send.
-4. Check the daily and monthly quotas of your plan, because many letters can fall on the same day, such as New Year's Day. A quota error counts as a failed attempt, and a letter is marked `failed` after the fifth.
+1. Add your sending domain in Brevo and create the DNS records it gives you: a verification code (TXT), two **DKIM** records (CNAME) and a **DMARC** record (TXT).
+2. Create an API key and set it as `MAIL_API_KEY`. If your Brevo account only accepts authorized IP addresses, add your server's address.
+3. Turn on anonymous tracking for transactional emails in Brevo's settings. Brevo adds an open pixel and tracked links to every email; most plans can make these anonymous but not remove them.
+4. Check the daily limit of your plan, because many letters can fall on the same day, such as New Year's Day. Sealing a letter takes two emails and delivering it takes one. An email rejected over the limit counts as a failed attempt, and a letter is marked `failed` after the fifth.
 5. Send a code to your own address before you open the site to others.
+
+If the connection drops after Brevo has accepted a letter, the retry an hour later can deliver it a second time. Laterly prefers a rare duplicate to a lost letter.
 
 ## Deploy on Coolify
 
