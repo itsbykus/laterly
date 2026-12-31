@@ -521,7 +521,6 @@ test('Atlanan cron sonrasında tarihi geçmiş mektup gider; 09:00 öncesi gitme
     same('sent', $w->capsule($id)['status']);
     [$letter] = $w->mail->to('veli@example.com');
     same('ali@example.com', $letter->replyTo);
-    same("letter-$id", $letter->idempotencyKey);
     truthy(str_contains($letter->text, "Merhaba <b>Veli</b> & \"dost\"\n{{sender}}"), 'düz metin bozulmuş');
     truthy(str_contains($letter->html, '&lt;b&gt;Veli&lt;/b&gt; &amp; &quot;dost&quot;') && !str_contains($letter->html, '<b>'), 'HTML kaçışlanmamış');
     truthy(str_contains($letter->text, '10 Mart 2030') && str_contains($letter->text, 'ali@example.com'), 'yazan veya tarih yok');
@@ -829,51 +828,50 @@ test('/data bağlı değilse veya geçici diskteyse reddedilir', function () {
 
 // --- real HTTP ---------------------------------------------------------------
 
-test('Resend sürücüsü: istek biçimi, hata ve idempotency davranışı', function () {
+test('Brevo sürücüsü: istek biçimi, şablon kaçışı ve hata davranışı', function () {
     $w = make_world();
     file_put_contents($w->dir . '/stub.php', <<<'PHP'
         <?php
         $body = file_get_contents('php://input');
         file_put_contents(__DIR__ . '/request.json', json_encode(['headers' => array_change_key_case(getallheaders()), 'body' => json_decode($body, true)]));
-        [$status, $name] = match ($_SERVER['REQUEST_URI']) {
-            '/ok' => [200, null], '/dup' => [409, 'invalid_idempotent_request'], '/busy' => [409, 'concurrent_idempotent_requests'], default => [429, 'rate_limit_exceeded'],
-        };
-        http_response_code($status);
-        echo json_encode($name === null ? ['id' => 'x'] : ['name' => $name, 'message' => 'veli@example.com']);
+        $ok = $_SERVER['REQUEST_URI'] === '/ok';
+        http_response_code($ok ? 201 : 402);
+        echo json_encode($ok ? ['messageId' => 'x'] : ['code' => 'not_enough_credits', 'message' => 'veli@example.com']);
         PHP);
     $port = random_int(20000, 40000);
     [$server] = start_php(['-S', "127.0.0.1:$port", $w->dir . '/stub.php']);
+    $send = fn (string $path) => (new HttpMailer('gizli', 'Mektup', 'm@example.com', "http://127.0.0.1:$port$path"))
+        ->send(new Message('veli@example.com', 'Konu', 'a {{ x }} {% y %} {z}', '<p>{{ x }}</p>', 'ali@example.com'));
+    $fails = function (string $path, string $expected) use ($send): void {
+        try {
+            $send($path);
+        } catch (MailError $e) {
+            truthy(str_contains($e->getMessage(), $expected) && !str_contains($e->getMessage(), 'example.com'), $e->getMessage());
+            return;
+        }
+        throw new Exception("$path hata vermedi");
+    };
     try {
         for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $port, $code, $text, 0.1); $i++) {
             usleep(50_000);
         }
-        $send = fn (string $path, ?string $key = 'letter-1') => (new HttpMailer('gizli', 'Mektup <m@example.com>', "http://127.0.0.1:$port$path"))
-            ->send(new Message('veli@example.com', 'Konu', 'metin', '<p>metin</p>', 'ali@example.com', $key));
         $send('/ok');
         $request = json_decode(file_get_contents($w->dir . '/request.json'), true);
-        same(['from' => 'Mektup <m@example.com>', 'to' => ['veli@example.com'], 'subject' => 'Konu', 'text' => 'metin', 'html' => '<p>metin</p>', 'reply_to' => 'ali@example.com'], $request['body']);
-        same(['Bearer gizli', 'letter-1'], [$request['headers']['authorization'], $request['headers']['idempotency-key']]);
-        truthy(($request['headers']['user-agent'] ?? '') !== '', 'User-Agent yok');
-        $send('/dup');
-        foreach (['/busy' => 'x', '/limit' => 'x', '/dup' => null] as $path => $key) {
-            try {
-                $send($path, $key);
-            } catch (MailError $e) {
-                truthy(!str_contains($e->getMessage(), 'example.com'), 'hata iletisinde adres var');
-                continue;
-            }
-            throw new Exception("$path hata vermedi");
-        }
+        same([
+            'sender' => ['name' => 'Mektup', 'email' => 'm@example.com'],
+            'to' => [['email' => 'veli@example.com']],
+            'subject' => 'Konu',
+            'textContent' => "a {\u{2060}{ x }} {\u{2060}% y %} {z}",
+            'htmlContent' => '<p>&#123;&#123; x }}</p>',
+            'replyTo' => ['email' => 'ali@example.com'],
+        ], $request['body']);
+        same('gizli', $request['headers']['api-key']);
+        $fails('/limit', 'HTTP 402 not_enough_credits');
     } finally {
         proc_terminate($server);
         proc_close($server);
     }
-    try {
-        $send('/ok');
-    } catch (MailError) {
-        return;
-    }
-    throw new Exception('kapalı servis hata vermedi');
+    $fails('/ok', 'cURL');
 });
 
 test('api.php: çerez özellikleri ve genel hata yanıtı', function () {
