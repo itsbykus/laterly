@@ -101,16 +101,14 @@ stateDiagram-v2
     direction TB
     [*] --> pending: written
     pending --> sealed: correct code
-    pending --> [*]: not confirmed in 48 hours
     sealed --> sending: delivery date
-    sealed --> [*]: cancelled
-    sending --> sent: accepted by mail service
-    sending --> sealed: error, will retry
-    sending --> failed: 5th error or blocked recipient
-    failed --> sealed: new date chosen
-    sent --> [*]: after 30 days
-    failed --> [*]: after 30 days
+    sending --> sealed: retry
+    sending --> sent: accepted
+    sending --> failed: gave up
+    failed --> sealed: new date
 ```
+
+“Accepted” refers to the mail service. A letter fails after five errors, or at once if the recipient has blocked letters from the site. Cancelling a sealed letter deletes it immediately; other deletions are listed under [Retention](#retention).
 
 Retries wait 1, 6, 24 and 72 hours. When a letter fails for good, the writer is told and has 30 days to choose a new date.
 
