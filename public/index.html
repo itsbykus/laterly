@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Bugün bir mektup yazın, seçtiğiniz tarihte e-postayla teslim edilsin. Üyelik gerekmez.">
+  <title>Geleceğe Mektup</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#yaz" data-app-name>Geleceğe Mektup</a>
+    <nav aria-label="Sayfa bölümleri">
+      <a href="#yaz" data-nav="write">Mektup yaz</a>
+      <a href="#mektuplarim" data-nav="letters">Mektuplarım</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <noscript><p class="panel">Mektup yazmak için tarayıcınızda JavaScript açık olmalı.</p></noscript>
+
+    <section id="write-view" aria-labelledby="write-title">
+      <h1 id="write-title" tabindex="-1">Bugün yazın, yıllar sonra okunsun.</h1>
+      <p class="lead">Mektubunuzu bir tarihe kadar saklarız, o gün e-postayla teslim ederiz. Üyelik ve şifre yok.</p>
+
+      <form id="write-form" novalidate>
+        <fieldset id="write-fields" class="bare">
+          <legend class="visually-hidden">Mektubunuz</legend>
+
+          <div class="sheet">
+            <div class="sheet-head">
+              <div class="field">
+                <label for="template">Şablon</label>
+                <select id="template"></select>
+              </div>
+              <div class="postmark" id="postmark" aria-hidden="true">
+                <svg viewBox="0 0 120 120" focusable="false">
+                  <defs><path id="ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+                  <circle cx="60" cy="60" r="57"/>
+                  <circle cx="60" cy="60" r="37"/>
+                  <text class="ring-text"><textPath href="#ring" startOffset="25%">TESLİM TARİHİ</textPath></text>
+                  <text class="ring-text"><textPath href="#ring" startOffset="75%">TESLİM TARİHİ</textPath></text>
+                  <text class="mark-day" id="mark-day" x="60" y="59"></text>
+                  <text class="mark-year" id="mark-year" x="60" y="77"></text>
+                </svg>
+              </div>
+            </div>
+            <label for="body" class="visually-hidden">Mektup metni</label>
+            <textarea id="body" rows="12" required aria-describedby="counter body-help" placeholder="Sevgili…"></textarea>
+            <p class="sheet-foot">
+              <span id="body-help">Bağlantı ve HTML kullanılamaz.</span>
+              <span id="counter">0 / 20.000</span>
+            </p>
+          </div>
+
+          <div class="details">
+            <fieldset class="group">
+              <legend>Ne zaman teslim edilsin?</legend>
+              <div class="choices">
+                <label><input type="radio" name="when" value="1" checked> 1 yıl sonra</label>
+                <label><input type="radio" name="when" value="5"> 5 yıl sonra</label>
+                <label><input type="radio" name="when" value="10"> 10 yıl sonra</label>
+                <label><input type="radio" name="when" value="custom"> Tarih seç</label>
+              </div>
+              <div class="field" id="custom-date" hidden>
+                <label for="date">Teslim tarihi</label>
+                <input type="date" id="date">
+              </div>
+              <p class="hint" id="when-text" aria-live="polite"></p>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Kime gidecek?</legend>
+              <div class="choices">
+                <label><input type="radio" name="to" value="self" checked> Kendime</label>
+                <label><input type="radio" name="to" value="other"> Başkasına</label>
+              </div>
+              <div id="recipient-field" hidden>
+                <div class="field">
+                  <label for="recipient">Alıcının e-postası</label>
+                  <input type="email" id="recipient" autocomplete="off" maxlength="254" aria-describedby="recipient-help">
+                </div>
+                <p class="hint" id="recipient-help">Alıcı, mektupla birlikte e-posta adresinizi de görür.</p>
+              </div>
+            </fieldset>
+
+            <div class="group">
+              <div class="field">
+                <label for="sender">Sizin e-postanız</label>
+                <input type="email" id="sender" autocomplete="email" maxlength="254" required aria-describedby="sender-help">
+              </div>
+              <p class="hint" id="sender-help">Mühürlemek için bu adrese 6 haneli bir kod göndeririz.</p>
+            </div>
+          </div>
+
+          <p class="message" role="alert"></p>
+          <button type="submit" class="primary">Mühürle</button>
+          <p class="hint">Mektuplar sunucuda şifreli saklanır ve teslim edilmek üzere sistem tarafından açılır. <button type="button" class="link" data-open-privacy>Aydınlatma metni</button></p>
+        </fieldset>
+      </form>
+
+      <div id="seal-code"></div>
+    </section>
+
+    <section id="done-view" aria-labelledby="done-title" hidden>
+      <div class="panel done">
+        <div class="stamp-slot" id="done-stamp"></div>
+        <h1 id="done-title" tabindex="-1">Mektubunuz mühürlendi</h1>
+        <dl>
+          <dt>Teslim tarihi</dt><dd id="done-date"></dd>
+          <dt>Capsule ID</dt><dd id="done-id"></dd>
+        </dl>
+        <p>Özeti e-postanıza gönderdik. Capsule ID takip numarasıdır; tarihi değiştirmek veya iptal etmek için “Mektuplarım” bölümüne e-postanızla girersiniz.</p>
+        <button type="button" class="primary" id="write-again">Yeni mektup yaz</button>
+      </div>
+    </section>
+
+    <section id="letters-view" aria-labelledby="letters-title" hidden>
+      <h1 id="letters-title" tabindex="-1">Mektuplarım</h1>
+
+      <form id="login-form" class="panel" novalidate>
+        <p>Mektuplarınızı yazarken kullandığınız adresi girin; size bir giriş kodu gönderelim.</p>
+        <div class="field">
+          <label for="login-email">E-postanız</label>
+          <input type="email" id="login-email" autocomplete="email" maxlength="254" required>
+        </div>
+        <p class="message" role="alert"></p>
+        <button type="submit" class="primary">Giriş kodu gönder</button>
+      </form>
+      <div id="login-code"></div>
+
+      <div id="account" hidden>
+        <p class="account-line"><span id="account-email"></span> <button type="button" class="link" id="logout">Çıkış yap</button></p>
+        <p class="message" id="list-message" role="alert"></p>
+        <p id="list-status" role="status"></p>
+        <ul id="letter-list" class="letters"></ul>
+
+        <details class="panel" id="change-panel">
+          <summary>E-posta adresimi değiştir</summary>
+          <form id="change-form" novalidate>
+            <p>Önce şu anki adresinize, onayladıktan sonra yeni adresinize birer kod göndeririz. Bekleyen mektuplarınız yeni adrese bağlanır; kendinize yazdıklarınız da oraya gider.</p>
+            <div class="field">
+              <label for="new-email">Yeni e-postanız</label>
+              <input type="email" id="new-email" autocomplete="off" maxlength="254" required>
+            </div>
+            <p class="message" role="alert"></p>
+            <button type="submit">Onay kodu gönder</button>
+          </form>
+          <div id="change-code"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <button type="button" class="link" data-open-privacy>Aydınlatma metni</button>
+    <a id="source-link" rel="noopener" hidden>Kaynak kodu</a>
+  </footer>
+
+  <template id="code-template">
+    <form class="panel code-form" novalidate>
+      <h2 tabindex="-1"></h2>
+      <p class="code-intro"></p>
+      <div class="field">
+        <label for="code">6 haneli kod</label>
+        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+      </div>
+      <p class="message" role="alert"></p>
+      <p class="code-status" role="status"></p>
+      <div class="actions">
+        <button type="submit" class="primary"></button>
+        <button type="button" data-resend>Yeni kod gönder</button>
+        <button type="button" class="link" data-back></button>
+      </div>
+    </form>
+  </template>
+
+  <template id="letter-template">
+    <li>
+      <div class="letter-main">
+        <p class="letter-date"></p>
+        <p class="letter-to"></p>
+        <p class="letter-meta"><span class="letter-status"></span> <span class="letter-id"></span></p>
+      </div>
+      <div class="actions">
+        <button type="button" data-edit aria-expanded="false">Tarihi değiştir</button>
+        <button type="button" class="danger" data-cancel>İptal et</button>
+      </div>
+      <form class="edit-form" novalidate hidden>
+        <div class="field"><label>Yeni teslim tarihi <input type="date" required></label></div>
+        <button type="submit" class="primary">Tarihi kaydet</button>
+      </form>
+    </li>
+  </template>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button value="no" autofocus>Vazgeç</button>
+        <button value="yes" class="danger" id="confirm-yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <form method="dialog"><button class="close">Kapat</button></form>
+    <h2 id="privacy-title">Aydınlatma metni</h2>
+    <p><strong>Taslak.</strong> Yayından önce bir hukukçu tarafından incelenmelidir.</p>
+
+    <h3>Veri sorumlusu</h3>
+    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu: <span data-controller-name></span>. İletişim: <span data-controller-email></span>.</p>
+
+    <h3>Hangi verileri işliyoruz?</h3>
+    <ul>
+      <li>Yazanın ve alıcının e-posta adresi.</li>
+      <li>Mektubun metni (şifreli), teslim tarihi, durumu ve işlem zamanları.</li>
+      <li>Giriş kodlarının ve oturum jetonunun anahtarlı özeti. Kodun ve jetonun kendisi saklanmaz.</li>
+      <li>Kötüye kullanım sınırları için IP adresinin ve e-posta adresinin anahtarlı özeti.</li>
+      <li>Bu siteden mektup almayı durduran kişilerin e-posta adresinin anahtarlı özeti. Teslim edilen her mektuptaki durdurma bağlantısı için de aynı özet saklanır.</li>
+      <li>Web sunucusu loglarında bağlantıyı kuran adres, zaman, istenen sayfa ve yanıt kodu. Hata loglarında mektubun Capsule ID’si bulunabilir. Mektup metni ve bağlantı parametreleri loglanmaz.</li>
+    </ul>
+    <p>Mektuplar sunucuda şifreli saklanır ve teslim edilmek üzere sistem tarafından açılır.</p>
+
+    <h3>Neden işliyoruz?</h3>
+    <p>Mektubu seçilen tarihte teslim etmek, mektubu yazanı doğrulamak, mektupların yönetilmesini sağlamak ve kötüye kullanımı önlemek için. Hukuki sebep: [DOLDUR: KVKK madde 5 kapsamındaki dayanak; alıcı adresleri ayrıca değerlendirilmeli].</p>
+
+    <h3>Ne kadar saklıyoruz?</h3>
+    <ul>
+      <li>Kodla onaylanmayan mektup: 48 saat sonraki ilk günlük temizliğe kadar.</li>
+      <li>Mühürlü mektup: teslim edilene veya siz iptal edene kadar. İptal, kaydı hemen siler.</li>
+      <li>Gönderilen veya teslim edilemeyen mektup: sonuçtan 30 gün sonraki ilk günlük temizliğe kadar.</li>
+      <li>Giriş kodu 10 dakika, oturum işlem yapılmazsa 30 dakika geçerlidir. Süresi dolanlar günlük temizlikte silinir.</li>
+      <li>Kullanım sınırı kayıtları: 48 saat sonraki ilk günlük temizliğe kadar.</li>
+      <li>Mektup almayı durdurma tercihi ve bağlantı özetleri: süresiz; aksi halde tercih uygulanamaz.</li>
+      <li>Yedekler: son <span data-backup-keep></span> yedek tutulur. Silinen kayıtlar, yedeklerin yerini yenileri alana kadar yedeklerde kalır.</li>
+      <li>Ayrı bir yerde tutulan yedek kopyaları: [DOLDUR: yer ve süre].</li>
+      <li>Loglar: [DOLDUR: süre].</li>
+    </ul>
+
+    <h3>Kimlerle paylaşıyoruz?</h3>
+    <p>E-postalar Resend adlı e-posta servisiyle gönderilir. Kodlar, bildirimler ve teslim günü mektubun tam metni bu servise açık olarak iletilir. Servisin saklama süresi ve yurt dışına aktarımın hukuki dayanağı: [DOLDUR]. Site [DOLDUR: barındırma sağlayıcısı ve ülke] üzerindeki bir sunucuda çalışır.</p>
+    <p>Alıcı, mektupla birlikte yazanın e-posta adresini ve yazılma tarihini görür. Mektup teslim edildikten sonra alıcının posta kutusunda kalır; oradan silemeyiz.</p>
+
+    <h3>Çerez</h3>
+    <p>Yalnızca “Mektuplarım” bölümüne girdiğinizde, oturumu açık tutmak için zorunlu bir çerez kullanılır. Analitik veya takip kodu yoktur.</p>
+
+    <h3>Haklarınız</h3>
+    <p>KVKK madde 11 kapsamında verilerinize erişme, düzeltme, silme ve işlemeye itiraz etme haklarınız vardır. Bekleyen mektuplarınızı “Mektuplarım” bölümünden kendiniz de silebilirsiniz. Diğer talepler için: <span data-controller-email></span>.</p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.log
+*.lock
+backups/
+dev-mail/
+/data/
+.playwright-mcp/
+gelecege-mektup-master-prompt.md

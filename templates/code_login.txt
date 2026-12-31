@@ -1,0 +1,9 @@
+{{app_name}}: giriş kodunuz
+
+Mektuplarınızı görmek için kodunuz:
+
+{{code}}
+
+Kod 10 dakika geçerlidir ve bir kez kullanılır. Bu kodu kimseyle paylaşmayın.
+
+Girişi siz istemediyseniz bu e-postayı yok sayın.

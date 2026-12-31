@@ -1,0 +1,10 @@
+{{app_name}}: bu adresleri hâlâ kullanıyor musunuz?
+
+Teslim edilmeyi bekleyen mektuplarınız var:
+
+{{letters}}
+
+Adresler hâlâ kullanılıyorsa bir şey yapmanız gerekmez.
+
+Kendi adresiniz değiştiyse giriş yapıp güncelleyin. Başkasına yazdığınız mektubun alıcısı değiştirilemez; o adres artık kullanılmıyorsa mektubu iptal edip yeniden yazabilirsiniz:
+{{letters_url}}

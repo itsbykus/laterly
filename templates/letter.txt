@@ -1,0 +1,14 @@
+{{written_on}} tarihinde yazılmış bir mektubunuz var
+
+Bu mektubu {{sender}} adresinin sahibi {{written_on}} tarihinde yazdı ve bugün teslim edilmesini istedi.
+
+––––––––––
+
+{{body}}
+
+––––––––––
+
+Bu e-postayı yanıtlarsanız yanıtınız {{sender}} adresine gider.
+
+{{app_name}} üzerinden gönderildi: {{app_url}}
+Bu siteden bir daha mektup alma: {{block_url}}

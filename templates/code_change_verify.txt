@@ -1,0 +1,9 @@
+{{app_name}}: yeni adresinizi doğrulayın
+
+Bu adresi mektuplarınız için kullanmak üzere kodunuz:
+
+{{code}}
+
+Kod 10 dakika geçerlidir ve bir kez kullanılır. Bu kodu kimseyle paylaşmayın.
+
+Bu isteği siz yapmadıysanız bu e-postayı yok sayın.

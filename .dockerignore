@@ -1,0 +1,12 @@
+# Allow list: nothing reaches the image unless it is named here.
+*
+!public
+!src
+!bin
+!templates
+!docker
+**/.env*
+**/*.sqlite*
+**/*.log
+**/backups
+**/dev-mail

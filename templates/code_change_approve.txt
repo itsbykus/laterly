@@ -1,0 +1,11 @@
+{{app_name}}: adres değişikliği onayı
+
+Mektuplarınızı bu adresten {{new_email_masked}} adresine taşımak için bir istek aldık.
+
+Değişikliği onaylama kodunuz:
+
+{{code}}
+
+Kod 10 dakika geçerlidir ve bir kez kullanılır. Bu kodu kimseyle paylaşmayın.
+
+Bu isteği siz yapmadıysanız kodu kimseye vermeyin. Kod girilmeden hiçbir şey değişmez.

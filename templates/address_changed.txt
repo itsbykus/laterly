@@ -1,0 +1,6 @@
+{{app_name}}: adresiniz değiştirildi
+
+Bu adresten yazdığınız mektuplar artık {{new_email_masked}} adresine bağlı. Bu adresle açılmış tüm oturumlar kapatıldı.
+
+Bundan sonra mektuplarınızı görmek için yeni adresinizle giriş yapın:
+{{app_url}}

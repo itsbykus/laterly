@@ -1,0 +1,9 @@
+{{app_name}}: mektubunuz teslim edilemedi
+
+{{recipient}} adresine yazdığınız mektup teslim edilemedi.
+
+Capsule ID: {{capsule_id}}
+Teslim tarihi: {{deliver_on}}
+
+Mektup 30 gün daha saklanır, sonra silinir. Bu süre içinde giriş yapıp yeni bir teslim tarihi verirseniz yeniden denenir:
+{{letters_url}}

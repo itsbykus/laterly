@@ -1,0 +1,9 @@
+{{app_name}}: mühürleme kodunuz
+
+Mektubunuzu mühürlemek için kodunuz:
+
+{{code}}
+
+Kod 10 dakika geçerlidir ve bir kez kullanılır. Bu kodu kimseyle paylaşmayın.
+
+Bu mektubu siz yazmadıysanız bu e-postayı yok sayın. Kod girilmeyen mektup gönderilmez ve silinir.

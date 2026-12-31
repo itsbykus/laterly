@@ -1,0 +1,10 @@
+{{app_name}}: mektubunuz mühürlendi
+
+Mektubunuz mühürlendi.
+
+Capsule ID: {{capsule_id}}
+Alıcı: {{recipient}}
+Teslim tarihi: {{deliver_on}}
+
+Capsule ID yalnızca takip numarasıdır. Tarihi değiştirmek veya mektubu iptal etmek için bu e-posta adresiyle giriş yapmanız gerekir:
+{{app_url}}

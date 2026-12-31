@@ -1,0 +1,17 @@
+# Local development only. Coolify builds the Dockerfile directly.
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file: .env
+    volumes:
+      - data:/data
+      - ./src:/app/src:ro
+      - ./bin:/app/bin:ro
+      - ./templates:/app/templates:ro
+      - ./public:/app/public:ro
+      - ./tests:/app/tests:ro
+
+volumes:
+  data:
