@@ -1,15 +1,15 @@
-# Güvenlik
+# Security
 
-Güvenlik açığını herkese açık issue veya pull request ile bildirmeyin.
+Do not report vulnerabilities in a public issue or pull request.
 
-Bunun yerine depodaki **Security > Report a vulnerability** düğmesini kullanın. Bildiriminizi yalnızca depo yöneticileri görür.
+Use **Security > Report a vulnerability** in this repository instead. Only the repository's maintainers can see your report.
 
-Bildirimde şunlar yardımcı olur:
+A useful report includes:
 
-- Etkilenen dosya veya uç nokta
-- Açığı tekrarlamak için gereken adımlar
-- Bir saldırganın bununla ne yapabileceği
+- the affected file or endpoint
+- the steps to reproduce the problem
+- what an attacker could do with it
 
-Denemeleri kendi yerel kurulumunuzda yapın. Yayındaki sitede başkalarının mektuplarına erişmeye çalışmayın ve gerçek kişilere e-posta göndermeyin. Bildirime gerçek mektup, adres veya anahtar eklemeyin.
+Test on your own local installation. Do not try to access other people's letters on a live site, and do not send email to real people. Leave real letters, addresses and keys out of the report.
 
-Yalnızca `main` dalındaki son sürüm desteklenir.
+Only the latest version on `main` is supported.
