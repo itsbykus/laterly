@@ -81,26 +81,24 @@ docker compose exec app sh -c 'cat "$(ls -t /data/dev-mail/*.txt | head -1)"'
 sequenceDiagram
     actor W as Writer
     participant L as Laterly
-    participant M as Mail service
     actor R as Recipient
     W->>L: Letter, date and addresses
     L->>L: Encrypt and store as pending
-    L->>M: 6-digit code
-    M->>W: Code
+    L-->>W: Email with a 6-digit code
     W->>L: Enter the code
-    L->>M: Summary without the letter text
-    M->>W: Capsule ID and delivery date
+    L-->>W: Email with Capsule ID and date
     Note over L: Waits until the delivery date
     L->>L: Decrypt after 09:00 Istanbul time
-    L->>M: Full letter
-    M->>R: Letter
+    L-->>R: Email with the full letter
 ```
+
+Dashed arrows are emails, which go out through the mail service.
 
 A letter moves through these states:
 
 ```mermaid
 stateDiagram-v2
-    direction LR
+    direction TB
     [*] --> pending: written
     pending --> sealed: correct code
     pending --> [*]: not confirmed in 48 hours
