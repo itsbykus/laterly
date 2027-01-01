@@ -1,28 +1,53 @@
+/* Besley: letters and headings. Archivo: interface. Archivo Narrow: the postmark. Licences are in /fonts. */
+@font-face { font-family: 'Besley'; src: url('/fonts/besley-latin.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Besley'; src: url('/fonts/besley-latin-ext.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+1E00-1E9F, U+20BA; }
+@font-face { font-family: 'Archivo'; src: url('/fonts/archivo-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Archivo'; src: url('/fonts/archivo-latin-ext.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+1E00-1E9F, U+20BA; }
+@font-face { font-family: 'Archivo Narrow'; src: url('/fonts/archivo-narrow-latin.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Archivo Narrow'; src: url('/fonts/archivo-narrow-latin-ext.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+1E00-1E9F, U+20BA; }
+
 :root {
   color-scheme: light dark;
-  --desk: #dfe6ea;
-  --sheet: #fbfdfd;
-  --rule: #c8dbe6;
-  --ink: #1a2b49;
-  --ink-soft: #4d5d77;
-  --edge: #687a92;
-  --stamp: #a01f45;
+  --desk: #c9deee;
+  --sheet: #fcfeff;
+  --rule: #c4d9e8;
+  --ink: #14234b;
+  --ink-soft: #425172;
+  --edge: #5d7090;
+  --stamp: #a3123f;
   --on-stamp: #ffffff;
-  --letter: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", serif;
-  --ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --morning: #ffc24b;
+  --on-morning: #14234b;
+  --band: #14234b;
+  --shadow-sheet: 0 24px 40px -32px rgb(20 35 75 / .7);
+
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 20px;
+  --space-4: 30px;
+  --space-5: 48px;
+  --space-6: 96px;
+  --radius-sheet: 2px;
+  --radius-control: 4px;
+
+  --font-letter: Besley, "Iowan Old Style", Georgia, serif;
+  --font-ui: Archivo, system-ui, sans-serif;
+  --font-mark: "Archivo Narrow", Archivo, sans-serif;
   --line: 2rem;
+  --sheet-pad: 1rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --desk: #121a26;
-    --sheet: #1d2838;
-    --rule: #30425a;
-    --ink: #e2e9f2;
-    --ink-soft: #a9b7ca;
-    --edge: #7488a3;
-    --stamp: #f38ba5;
-    --on-stamp: #2a0813;
+    --desk: #0d1630;
+    --sheet: #182446;
+    --rule: #2c3b63;
+    --ink: #e6eef8;
+    --ink-soft: #a9b9d6;
+    --edge: #7387ae;
+    --stamp: #ff8fac;
+    --on-stamp: #2e0613;
+    --band: #182446;
   }
 }
 
@@ -30,60 +55,61 @@
 [hidden] { display: none !important; }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0;
   background: var(--desk);
   color: var(--ink);
-  font: 1rem/1.5 var(--ui);
+  font: 1rem/1.5 var(--font-ui);
   overflow-wrap: anywhere;
 }
 
-.top, .page, .bottom {
-  width: min(100% - 2rem, 46rem);
+.top, .page, .bottom-row {
+  width: min(100% - 2rem, 48rem);
   margin-inline: auto;
 }
+.page { flex: 1; padding-bottom: var(--space-5); }
 
 .top {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
-  gap: .25rem 1.5rem;
-  padding-block: 1.25rem;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
 }
+.brand, .brand img { display: block; }
 
-.brand {
-  font: 1.25rem var(--letter);
-  color: inherit;
-  text-decoration: none;
-}
-
-nav { display: flex; gap: 1.25rem; }
-nav a { color: var(--ink-soft); padding-block: .25rem; text-decoration: none; }
+nav { display: flex; gap: var(--space-3); }
+nav a { padding-block: .25rem; color: var(--ink-soft); font-weight: 500; text-decoration: none; }
 nav a:hover { color: var(--ink); }
-nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--stamp); text-decoration-thickness: 3px; text-underline-offset: .4em; }
 
 h1 {
-  margin: 1.5rem 0 .5rem;
-  font: 400 clamp(1.9rem, 1.3rem + 2.8vw, 2.9rem)/1.15 var(--letter);
+  margin: var(--space-4) 0 var(--space-2);
+  font: 600 clamp(2.125rem, 1.25rem + 4vw, 3.5rem)/1.1 var(--font-letter);
+  letter-spacing: -.02em;
   text-wrap: balance;
 }
 h1:focus, h2:focus { outline: none; }
-h2 { margin: 0 0 .5rem; font: 400 1.5rem/1.25 var(--letter); }
-h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+h2 { margin: 0 0 var(--space-1); font: 600 1.5rem/1.25 var(--font-letter); letter-spacing: -.01em; }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; font-weight: 650; }
 p { margin: 0 0 1rem; }
-.lead { max-width: 36rem; margin-bottom: 1.75rem; color: var(--ink-soft); font-size: 1.0625rem; }
+.lead { max-width: 36rem; margin-bottom: var(--space-4); color: var(--ink-soft); font-size: 1.125rem; }
 
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; font-weight: 600; }
+legend { padding: 0; font-weight: 650; }
 
 /* The letter */
 .sheet {
-  padding: 1rem 1rem .75rem;
+  overflow: hidden;
+  padding: var(--sheet-pad) var(--sheet-pad) .75rem;
   background: var(--sheet);
-  border-radius: 2px;
-  box-shadow: 0 1px 0 var(--rule), 0 14px 30px -22px rgb(10 20 36 / .9);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
 }
-.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; min-height: 7rem; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-2); }
 .sheet-head .field { flex: 0 1 13rem; min-width: 0; }
 .sheet textarea {
   display: block;
@@ -94,27 +120,27 @@ legend { padding: 0; font-weight: 600; }
   border-radius: 0;
   resize: vertical;
   color: var(--ink);
-  font: 1.1875rem/var(--line) var(--letter);
-  background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) local;
+  font: 400 1.125rem/var(--line) var(--font-letter);
+  background: linear-gradient(transparent calc(100% - 1px), var(--rule) 0) 0 0 / 100% var(--line) local;
 }
 .sheet textarea::placeholder { color: var(--ink-soft); opacity: 1; }
 .sheet-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: .75rem 0 0; color: var(--ink-soft); font-size: .875rem; }
 #counter { font-variant-numeric: tabular-nums; }
-#counter.over { color: var(--stamp); font-weight: 600; }
+#counter.over { color: var(--stamp); font-weight: 650; }
 
-/* The postmark shows the chosen delivery date */
-.postmark { flex: none; width: 7rem; transform: rotate(-9deg); color: var(--stamp); }
+/* The postmark shows the chosen delivery date; its cancellation waves run off the sheet */
+.postmark { flex: none; width: 10.5rem; margin-right: calc(var(--sheet-pad) * -1); color: var(--stamp); }
 .postmark svg { display: block; width: 100%; }
-.postmark circle { fill: none; stroke: currentColor; stroke-width: 1.75; }
-.postmark text { fill: currentColor; font-family: var(--ui); text-anchor: middle; }
-.postmark .ring-text { font-size: 10.5px; font-weight: 600; letter-spacing: 1.6px; }
-.postmark .mark-day { font-size: 15px; font-weight: 700; }
-.postmark .mark-year { font-size: 17px; font-weight: 700; }
+.postmark circle, .postmark .cancel { fill: none; stroke: currentColor; stroke-width: 2.25; }
+.postmark text { fill: currentColor; font-family: var(--font-mark); font-weight: 700; text-anchor: middle; }
+.postmark .ring-text { font-size: 11.5px; letter-spacing: 1.4px; }
+.postmark .mark-day { font-size: 19px; }
+.postmark .mark-year { font-size: 21px; }
 
 /* Form parts */
-.details { display: grid; gap: 1.75rem; margin: 2rem 0 1.5rem; }
+.details { display: grid; gap: var(--space-4); margin: var(--space-4) 0 1.5rem; }
 .field { display: grid; gap: .3rem; }
-.field label { font-weight: 600; font-size: .9375rem; }
+.field label { font-weight: 650; font-size: .9375rem; }
 .group > .field, .group #recipient-field, .group #custom-date { max-width: 24rem; }
 .group #custom-date, .group #recipient-field { margin-top: .75rem; }
 .hint { margin: .4rem 0 0; color: var(--ink-soft); font-size: .9375rem; }
@@ -124,14 +150,14 @@ input:not([type="radio"]), select {
   min-height: 2.75rem;
   padding: .5rem .7rem;
   border: 1px solid var(--edge);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: var(--sheet);
   color: var(--ink);
   font: inherit;
 }
 [aria-invalid="true"] { border-color: var(--stamp) !important; box-shadow: 0 0 0 1px var(--stamp); }
 
-.choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.choices { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: .5rem; }
 .choices label {
   display: flex;
   align-items: center;
@@ -139,26 +165,27 @@ input:not([type="radio"]), select {
   min-height: 2.75rem;
   padding: .4rem .9rem .4rem .7rem;
   border: 1px solid var(--edge);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 .choices label:has(:checked) { background: var(--sheet); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.choices input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--ink); }
+.choices input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--stamp); }
 
-button {
+button, .button {
   min-height: 2.75rem;
   padding: .5rem 1.1rem;
   border: 1px solid var(--edge);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
 }
+.button { display: inline-block; text-decoration: none; }
 button:hover { border-color: var(--ink); }
-button.primary { background: var(--stamp); border-color: var(--stamp); color: var(--on-stamp); }
-button.primary:hover { filter: brightness(1.1); }
+.primary { background: var(--stamp); border-color: var(--stamp); color: var(--on-stamp); }
+.primary:hover { border-color: var(--stamp); filter: brightness(1.1); }
 button.danger { border-color: var(--stamp); color: var(--stamp); }
 button.link, .bottom a {
   min-height: 0;
@@ -170,35 +197,35 @@ button.link, .bottom a {
   text-underline-offset: .2em;
 }
 button:disabled, fieldset:disabled button { opacity: .55; cursor: default; filter: none; }
-#write-form button.primary { min-width: 11rem; font-size: 1.125rem; }
+#write-form .primary { min-width: 11rem; font-size: 1.125rem; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.bottom :focus-visible { outline-color: var(--morning); }
 .sheet textarea:focus-visible { outline-offset: 4px; }
 
-.message { margin: 0 0 .75rem; color: var(--stamp); font-weight: 600; }
+.message { margin: 0 0 .75rem; color: var(--stamp); font-weight: 650; }
 .message.info { color: var(--ink); }
 .message:empty, [role="status"]:empty { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
 
-.panel { margin: 0 0 1.5rem; padding: 1.25rem; background: var(--sheet); border-radius: 2px; }
-.panel h1 { margin-top: 0; font-size: 2rem; }
+.panel { margin: 0 0 1.5rem; padding: 1.25rem; background: var(--sheet); border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet); }
+.panel h1 { margin-top: 0; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem); }
 .panel > .field, .panel form .field { max-width: 24rem; margin-bottom: 1rem; }
 .code-form { margin-top: 1.5rem; }
 .code-form #code { max-width: 12rem; font-size: 1.5rem; letter-spacing: .25em; font-variant-numeric: tabular-nums; }
 
 /* Sealed */
-.done { margin-top: 2rem; }
+.done { overflow: hidden; margin-top: var(--space-4); }
 .done .stamp-slot { float: right; margin: 0 0 .5rem 1rem; }
+.done .postmark { margin-right: -1.25rem; }
 .done dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
-/* Below the stamp on phones, so that the Capsule ID stays on one line. */
-@media (max-width: 30rem) { .done dl { clear: both; } }
 .done dt { color: var(--ink-soft); }
-.done dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.done dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 
 /* My letters */
 .account-line { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; }
-#account-email { font-weight: 600; }
-.letters { display: grid; gap: .75rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+#account-email { font-weight: 650; }
+.letters { display: grid; gap: var(--space-2); margin: 0 0 1.5rem; padding: 0; list-style: none; }
 .letters li {
   display: flex;
   flex-wrap: wrap;
@@ -207,17 +234,19 @@ button:disabled, fieldset:disabled button { opacity: .55; cursor: default; filte
   gap: .75rem 1.5rem;
   padding: 1rem 1.25rem;
   background: var(--sheet);
+  border-radius: var(--radius-sheet);
 }
 .letters p { margin: 0; }
 .letter-main { flex: 1 1 14rem; min-width: 0; }
-.letter-date { font: 1.375rem/1.4 var(--letter); }
+.letter-date { font: 600 1.375rem/1.4 var(--font-letter); }
 .letter-meta { color: var(--ink-soft); font-size: .9375rem; }
-.letter-status { font-weight: 600; color: var(--ink); }
+.letter-status { font-weight: 650; color: var(--ink); }
 .letter-status.failed { color: var(--stamp); }
+.letter-status.sent { padding: .1rem .5rem; border-radius: var(--radius-control); background: var(--morning); color: var(--on-morning); }
 .letter-id { margin-left: .75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .edit-form { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
 .edit-form input { margin-top: .3rem; }
-summary { padding-block: .25rem; font-weight: 600; cursor: pointer; }
+summary { padding-block: .25rem; font-weight: 650; cursor: pointer; }
 details form { margin-top: 1rem; }
 
 dialog {
@@ -225,16 +254,23 @@ dialog {
   max-height: calc(100dvh - 2rem);
   padding: 1.5rem;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-sheet);
   background: var(--sheet);
   color: var(--ink);
   overflow-y: auto;
 }
-dialog::backdrop { background: rgb(12 20 34 / .6); }
+dialog::backdrop { background: rgb(13 22 48 / .65); }
 #confirm { max-width: 28rem; }
 .close { float: right; }
 
-.bottom { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding-block: 2.5rem; color: var(--ink-soft); }
+/* The band at the foot of the page */
+.bottom { background: var(--band); color: #ffffff; }
+.waves { height: 69px; margin-block: var(--space-3) 0; background: url("/waves.svg") 50% 0 / 108px 23px; }
+.bottom-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-block: var(--space-4); }
+.bottom-row img { display: block; }
+.motto { margin: 0; font-weight: 600; }
+.bottom-links { display: flex; flex-wrap: wrap; gap: .25rem var(--space-3); margin-left: auto; }
+.bottom { display: flow-root; }
 
 .visually-hidden {
   position: absolute;
@@ -245,17 +281,27 @@ dialog::backdrop { background: rgb(12 20 34 / .6); }
   white-space: nowrap;
 }
 
+@media (max-width: 30rem) {
+  /* Below the stamp on phones, so that the Capsule ID stays on one line. */
+  .done dl { clear: both; }
+  .done .stamp-slot { float: none; display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
+  .bottom-links { margin-left: 0; flex-basis: 100%; }
+}
+
 @media (min-width: 40rem) {
-  .sheet { padding: 1.75rem 2.25rem 1.25rem; }
-  .postmark { width: 8rem; }
+  :root { --sheet-pad: 2.25rem; }
+  .sheet { padding-top: 1.75rem; padding-bottom: 1.25rem; }
+  .postmark { width: 15rem; }
   .panel { padding: 1.75rem 2rem; }
+  .done .postmark { width: 13rem; margin-right: -2rem; }
+  .waves { height: 115px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .stamped { animation: stamp .45s cubic-bezier(.2, .9, .3, 1) both; }
   @keyframes stamp {
-    from { opacity: 0; transform: rotate(4deg) scale(1.9); }
-    60% { opacity: 1; transform: rotate(-9deg) scale(.95); }
-    to { transform: rotate(-9deg) scale(1); }
+    from { opacity: 0; transform: rotate(10deg) scale(1.9); }
+    60% { opacity: 1; transform: scale(.95); }
+    to { transform: none; }
   }
 }

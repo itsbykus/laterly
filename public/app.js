@@ -455,7 +455,7 @@ function letterItem(letter) {
   $('.letter-date', item).textContent = date;
   $('.letter-to', item).textContent = letter.recipient;
   $('.letter-status', item).textContent = STATUS[letter.status];
-  $('.letter-status', item).classList.toggle('failed', letter.status === 'failed');
+  $('.letter-status', item).classList.add(letter.status);
   $('.letter-id', item).textContent = letter.id;
 
   edit.hidden = !['sealed', 'failed'].includes(letter.status);
@@ -636,8 +636,7 @@ async function showConfig() {
     return;
   }
   const fill = (selector, text) => $$(selector).forEach((element) => { element.textContent = text; });
-  document.title = config.app_name;
-  fill('[data-app-name]', config.app_name);
+  document.title = `${config.app_name}: geleceğe mektup`;
   fill('[data-controller-name]', config.controller_name);
   fill('[data-controller-email]', config.controller_email);
   fill('[data-backup-keep]', config.backup_keep);
