@@ -636,7 +636,7 @@ async function showConfig() {
     return;
   }
   const fill = (selector, text) => $$(selector).forEach((element) => { element.textContent = text; });
-  document.title = `${config.app_name}: geleceğe mektup`;
+  document.title = `${config.app_name} - Zamanda Yolculuk!`;
   fill('[data-controller-name]', config.controller_name);
   fill('[data-controller-email]', config.controller_email);
   fill('[data-backup-keep]', config.backup_keep);
