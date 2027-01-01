@@ -664,14 +664,26 @@ function openWriting(event) {
 function startHome() {
   $('.closing-mark').append($('.scene .postmark').cloneNode(true));
   const choices = $$('[name=hero-when]');
+  const date = $('#hero-date');
   const chosen = () => choices.find((choice) => choice.checked).value;
-  const show = () => stampDate($('.scene .postmark'), istanbulDate({ years: Number(chosen()) }));
+  const show = () => {
+    const custom = chosen() === 'custom';
+    limitDate(date);
+    $('#hero-custom').hidden = !custom;
+    if (!custom || validDate(date)) {
+      stampDate($('.scene .postmark'), custom ? date.value : istanbulDate({ years: Number(chosen()) }));
+    }
+  };
   choices.forEach((choice) => choice.addEventListener('change', show));
+  date.addEventListener('input', show);
   show();
   $('[data-start]').addEventListener('click', (event) => {
     openWriting(event);
     const when = $(`#write-form [name=when][value="${chosen()}"]`);
     when.checked = true;
+    if (chosen() === 'custom') {
+      $('#date').value = date.value;
+    }
     when.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
