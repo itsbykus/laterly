@@ -5,13 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Bugün bir mektup yazın, seçtiğiniz tarihte e-postayla teslim edilsin. Üyelik gerekmez.">
-  <title>Geleceğe Mektup</title>
+  <title>Laterly: geleceğe mektup</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Laterly">
+  <meta property="og:title" content="Bugün yazın, yıllar sonra okunsun.">
+  <meta property="og:description" content="Bir mektup yazın, seçtiğiniz tarihte e-postayla teslim edilsin. Üyelik gerekmez.">
+  <meta property="og:url" content="https://laterly.tr/">
+  <meta property="og:image" content="https://laterly.tr/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Laterly: Bugün yazın, yıllar sonra okunsun. Zamanda Yolculuk!">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#c9deee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1630" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#yaz" data-app-name>Geleceğe Mektup</a>
+    <a class="brand" href="#yaz">
+      <picture>
+        <source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="/logo.svg" width="160" height="36" alt="Laterly">
+      </picture>
+    </a>
     <nav aria-label="Sayfa bölümleri">
       <a href="#yaz" data-nav="write">Mektup yaz</a>
       <a href="#mektuplarim" data-nav="letters">Mektuplarım</a>
@@ -36,14 +57,20 @@
                 <select id="template"></select>
               </div>
               <div class="postmark" id="postmark" aria-hidden="true">
-                <svg viewBox="0 0 120 120" focusable="false">
-                  <defs><path id="ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
-                  <circle cx="60" cy="60" r="57"/>
-                  <circle cx="60" cy="60" r="37"/>
-                  <text class="ring-text"><textPath href="#ring" startOffset="25%">TESLİM TARİHİ</textPath></text>
-                  <text class="ring-text"><textPath href="#ring" startOffset="75%">TESLİM TARİHİ</textPath></text>
-                  <text class="mark-day" id="mark-day" x="60" y="59"></text>
-                  <text class="mark-year" id="mark-year" x="60" y="77"></text>
+                <svg viewBox="0 0 196 120" focusable="false">
+                  <defs>
+                    <path id="ring-top" d="M16.4 60A43.6 43.6 0 0 1 103.6 60"/>
+                    <path id="ring-bottom" d="M8.6 60A51.4 51.4 0 0 0 111.4 60"/>
+                  </defs>
+                  <g transform="rotate(-7 60 60)">
+                    <circle cx="60" cy="60" r="57"/>
+                    <circle cx="60" cy="60" r="37.5"/>
+                    <path class="cancel" d="M126 23c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 34c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 45c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 56c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 67c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 78c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 89c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 100c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7"/>
+                    <text class="ring-text"><textPath href="#ring-top" startOffset="50%">TESLİM TARİHİ</textPath></text>
+                    <text class="ring-text"><textPath href="#ring-bottom" startOffset="50%">LATERLY.TR</textPath></text>
+                    <text class="mark-day" id="mark-day" x="60" y="58"></text>
+                    <text class="mark-year" id="mark-year" x="60" y="78"></text>
+                  </g>
                 </svg>
               </div>
             </div>
@@ -155,8 +182,15 @@
   </main>
 
   <footer class="bottom">
-    <button type="button" class="link" data-open-privacy>Aydınlatma metni</button>
-    <a id="source-link" rel="noopener" hidden>Kaynak kodu</a>
+    <div class="waves" aria-hidden="true"></div>
+    <div class="bottom-row">
+      <img src="/logo-dark.svg" width="142" height="32" alt="Laterly">
+      <p class="motto">Zamanda Yolculuk!</p>
+      <div class="bottom-links">
+        <button type="button" class="link" data-open-privacy>Aydınlatma metni</button>
+        <a id="source-link" rel="noopener" hidden>Kaynak kodu</a>
+      </div>
+    </div>
   </footer>
 
   <template id="code-template">

@@ -111,7 +111,11 @@ function compose(App $app, string $template, string $to, array $values, ?string 
     foreach ($values as $name => $value) {
         $escaped = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $plain['{{' . $name . '}}'] = $value;
-        $html['{{' . $name . '}}'] = str_ends_with($name, '_url') ? "<a href=\"$escaped\">$escaped</a>" : $escaped;
+        $html['{{' . $name . '}}'] = match (true) {
+            $name === 'code' => "<span style=\"font-family:Archivo,Arial,sans-serif;font-size:34px;font-weight:bold;letter-spacing:6px;color:#a3123f\">$escaped</span>",
+            str_ends_with($name, '_url') => "<a href=\"$escaped\" style=\"color:#a3123f\">$escaped</a>",
+            default => $escaped,
+        };
     }
     $content = nl2br(strtr(htmlspecialchars(trim($body), ENT_QUOTES, 'UTF-8'), $html), false);
 
@@ -119,9 +123,23 @@ function compose(App $app, string $template, string $to, array $values, ?string 
         $to,
         trim(preg_replace('/\p{C}+/u', ' ', strtr($subject, $plain))),
         strtr(trim($body), $plain) . "\n",
-        '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px">'
-            . '<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif;font-size:17px;line-height:1.6">'
-            . $content . '</div></body></html>',
+        mail_page(htmlspecialchars($app->config->appName, ENT_QUOTES, 'UTF-8'), $content),
         $replyTo,
     );
+}
+
+/**
+ * Brand frame for the HTML version. The name is text on purpose: a remote logo
+ * would tell this server when and from where a letter was opened.
+ */
+function mail_page(string $name, string $content): string
+{
+    return '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width"></head>'
+        . '<body style="margin:0;padding:0;background:#c9deee">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#c9deee"><tr><td align="center" style="padding:28px 12px">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">'
+        . "<tr><td style=\"padding:0 4px 18px;font:bold 26px/1.2 Besley,Georgia,serif;color:#14234b\">$name</td></tr>"
+        . '<tr><td style="padding:28px 24px;background:#fcfeff;border-top:4px solid #a3123f;font:17px/1.65 Besley,Georgia,serif;color:#14234b;word-break:break-word">'
+        . $content . '</td></tr></table></td></tr></table></body></html>';
 }

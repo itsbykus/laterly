@@ -127,7 +127,7 @@ final class Config
 
         return new self(
             $appEnv,
-            $get('APP_NAME') ?: 'Geleceğe Mektup',
+            $get('APP_NAME') ?: 'Laterly',
             $url,
             $get('SOURCE_URL'),
             $get('CONTROLLER_NAME') ?: '[DOLDUR: veri sorumlusu]',

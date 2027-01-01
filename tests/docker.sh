@@ -86,6 +86,8 @@ docker exec "$RUN-a" curl -sS -o /dev/null "http://127.0.0.1:8080/api.php?action
 for path in /src/config.php /../src/config.php /.env /bin/send.php; do
     [ "$(docker exec "$RUN-a" curl -s --path-as-is -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path")" -ge 400 ] || fail "web'den açık: $path"
 done
+docker exec "$RUN-a" curl -fsSI http://127.0.0.1:8080/fonts/besley-latin.woff2 | grep -qi 'content-type: font/woff2' || fail "yazı tipi sunulmuyor"
+docker exec "$RUN-a" curl -s http://127.0.0.1:8080/yok | grep -q 'Bu adreste bir sayfa yok' || fail "404 sayfası yok"
 docker logs "$RUN-a" >"$LOG" 2>&1
 if grep -q gizlijeton "$LOG"; then fail "sorgu parametresi loglandı"; fi
 pass "güvenlik başlıkları, web kökü ve loglar"

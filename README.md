@@ -1,6 +1,11 @@
 <div align="center">
 
-# Laterly
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" width="300" alt="Laterly">
+  </picture>
+</h1>
 
 **Write a letter today. It arrives by email on the date you choose, up to 10 years from now.**
 
@@ -8,16 +13,16 @@ Self-hosted, with no accounts and no passwords.
 
 Live in Turkish at **[laterly.tr](https://laterly.tr)**
 
-[![Site: laterly.tr](https://img.shields.io/badge/site-laterly.tr-a01f45)](https://laterly.tr)
+[![Site: laterly.tr](https://img.shields.io/badge/site-laterly.tr-a3123f)](https://laterly.tr)
 [![CI](https://github.com/itsbykus/laterly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/itsbykus/laterly/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-1a2b49)](LICENSE)
-![PHP 8.5](https://img.shields.io/badge/PHP-8.5-1a2b49)
-![Storage: SQLite](https://img.shields.io/badge/storage-SQLite-1a2b49)
-![Package dependencies: 0](https://img.shields.io/badge/package_dependencies-0-1a2b49)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-14234b)](LICENSE)
+![PHP 8.5](https://img.shields.io/badge/PHP-8.5-14234b)
+![Storage: SQLite](https://img.shields.io/badge/storage-SQLite-14234b)
+![Package dependencies: 0](https://img.shields.io/badge/package_dependencies-0-14234b)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/write-dark.png">
-  <img src="docs/write-light.png" width="760" alt="The writing page: a letter on ruled paper, with a postmark in the corner showing the delivery date, 1 January 2032">
+  <img src="docs/write-light.png" width="760" alt="The writing page: a letter on ruled paper, with a postmark and cancellation waves in the corner showing the delivery date, 1 January 2032">
 </picture>
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Configuration](#configuration) · [Deploy on Coolify](#deploy-on-coolify) · [Backups](#backups)
@@ -25,7 +30,7 @@ Live in Turkish at **[laterly.tr](https://laterly.tr)**
 </div>
 
 > [!NOTE]
-> The interface, emails and error messages are in Turkish. The site shows the name set in `APP_NAME`, which is “Geleceğe Mektup” (“Letter to the Future”) by default. Code and this README are in English.
+> The interface, emails and error messages are in Turkish. Code and documentation are in English.
 
 ## Features
 
@@ -118,7 +123,7 @@ Retries wait 1, 6, 24 and 72 hours. When a letter fails for good, the writer is 
 ### Project layout
 
 ```text
-public/       Web root: page, styles, script and the single API entry point (api.php)
+public/       Web root: page, styles, script, logo, fonts and the single API entry point (api.php)
 src/          Configuration, database, encryption, codes, letters, delivery
 bin/          Scheduled tasks and backup tools
 templates/    Email texts and the page for blocking letters
@@ -126,7 +131,7 @@ docker/       Apache configuration and entrypoint
 tests/        Application tests, container checks, secret scan
 ```
 
-There is no framework, Composer package, npm, build step, CDN or web font, and the site has no analytics or tracking code. All persistent data lives under `/data`.
+There is no framework, Composer package, npm, build step or CDN. Fonts are served from the site itself, and it has no analytics or tracking code. All persistent data lives under `/data`.
 
 ## Security and privacy
 
@@ -175,7 +180,7 @@ All settings are environment variables. They come from `.env` locally and from C
 | Variable | Description |
 |---|---|
 | `APP_ENV` | `production` or `local` |
-| `APP_NAME`, `APP_URL` | Site name and address. `APP_URL` must match the address in the browser exactly, without a trailing `/` |
+| `APP_NAME`, `APP_URL` | Name used in emails and the page title, and the site address. `APP_URL` must match the address in the browser exactly, without a trailing `/` |
 | `SOURCE_URL` | Source code link in the page footer. Under the AGPL it should point to the source of the version you run |
 | `CONTROLLER_NAME`, `CONTROLLER_EMAIL` | Data controller named in the privacy notice |
 | `MAIL_DRIVER` | `log` (local only) or `http` (Brevo) |
@@ -311,3 +316,5 @@ Under **Settings > Advanced Security**, also enable private vulnerability report
 ## License
 
 [AGPL-3.0](LICENSE). You may use, change and host Laterly yourself. If you offer a modified version as a service, you must make its source code available to its users.
+
+The Besley, Archivo and Archivo Narrow fonts in `public/fonts/` are under the SIL Open Font License; each license file is next to its font.
