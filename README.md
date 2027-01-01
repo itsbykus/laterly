@@ -21,8 +21,8 @@ Live in Turkish at **[laterly.tr](https://laterly.tr)**
 ![Package dependencies: 0](https://img.shields.io/badge/package_dependencies-0-14234b)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/write-dark.png">
-  <img src="docs/write-light.png" width="760" alt="The writing page: a letter on ruled paper, with a postmark and cancellation waves in the corner showing the delivery date, 1 January 2032">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png">
+  <img src="docs/home-light.png" width="820" alt="The home page: a headline next to a letter rising out of an open envelope, postmarked 1 January 2037">
 </picture>
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Configuration](#configuration) · [Deploy on Coolify](#deploy-on-coolify) · [Backups](#backups)
@@ -34,7 +34,7 @@ Live in Turkish at **[laterly.tr](https://laterly.tr)**
 
 ## Features
 
-- Write up to 20,000 characters, from a blank page or one of seven templates, and pick any date from tomorrow to 10 years ahead.
+- Write up to 20,000 characters, from a blank page or one of seven templates, and pick any date from tomorrow to 10 years ahead. On the home page, each template is a postage stamp that opens the form.
 - Send the letter to yourself or to someone else. Recipients get an ordinary email and never need an account.
 - Seal the letter with a 6-digit code sent to your email address. The same kind of code signs you in later.
 - See your waiting letters, change a delivery date, cancel a letter, or move everything to a new email address.
@@ -42,6 +42,11 @@ Live in Turkish at **[laterly.tr](https://laterly.tr)**
 - Once a year, writers are asked whether the addresses on their waiting letters are still in use.
 - Every delivered letter has a link that stops all further letters from the site to that recipient.
 - The page works with a keyboard and announces errors to screen readers. It has light and dark themes and fits screens down to 360 pixels wide.
+
+<p align="center">
+  <img src="docs/stamps.png" width="49%" alt="Eight postage stamps, one for each letter template">
+  <img src="docs/write.png" width="49%" alt="The writing page: a letter on ruled paper next to the delivery settings">
+</p>
 
 <div align="center">
 <table>
