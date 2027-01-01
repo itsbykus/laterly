@@ -50,11 +50,16 @@
             <h1 id="home-title" tabindex="-1">Bugün yazın, yıllar sonra okunsun.</h1>
             <p class="lead">Kendinize ya da sevdiğiniz birine bir mektup yazın. Seçtiğiniz güne kadar saklarız, o gün e-postayla teslim ederiz.</p>
             <fieldset class="hero-when">
-              <legend>Kaç yıl sonra okunsun?</legend>
+              <legend>Ne zaman okunsun?</legend>
               <div class="choices">
-                <label><input type="radio" name="hero-when" value="1"> 1 yıl</label>
-                <label><input type="radio" name="hero-when" value="5"> 5 yıl</label>
-                <label><input type="radio" name="hero-when" value="10" checked> 10 yıl</label>
+                <label><input type="radio" name="hero-when" value="1"> 1 yıl sonra</label>
+                <label><input type="radio" name="hero-when" value="5"> 5 yıl sonra</label>
+                <label><input type="radio" name="hero-when" value="10" checked> 10 yıl sonra</label>
+                <label><input type="radio" name="hero-when" value="custom"> Tarih seç</label>
+              </div>
+              <div class="field" id="hero-custom" hidden>
+                <label for="hero-date">Teslim tarihi</label>
+                <input type="date" id="hero-date">
               </div>
             </fieldset>
             <p class="actions">
@@ -237,39 +242,39 @@
             <p><button type="button" data-open-privacy>Aydınlatma metnini oku</button></p>
           </div>
           <div class="faq">
-        <details open>
+        <details name="sorular">
           <summary>Ücretsiz mi?</summary>
           <p>Evet. Mektup yazmak, saklamak ve teslim etmek ücretsizdir. Ödeme veya kart bilgisi istemeyiz, sitede reklam yoktur.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>Üye olmam gerekiyor mu?</summary>
           <p>Hayır. Hesap ve şifre yoktur. Mektubu e-postanıza gelen 6 haneli kodla mühürlersiniz, sonra aynı yolla giriş yaparsınız.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>Mektubumu teslimden önce kim okuyabilir?</summary>
           <p>Mektuplar sunucuda şifreli saklanır ve teslim edilmek üzere sistem tarafından açılır. Uçtan uca şifreleme değildir: sunucuya ve anahtara birlikte erişebilen biri mektupları okuyabilir. Alıcı, teslim gününe kadar mektuptan haberdar edilmez.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>Alıcı, mektubu kimin yazdığını görür mü?</summary>
           <p>Evet. Mektupla birlikte e-posta adresinizi ve yazdığınız tarihi görür. E-postayı yanıtlarsa yanıtı size gelir.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>Fikrimi değiştirirsem ne olur?</summary>
           <p>“Mektuplarım” bölümünden teslim tarihini değiştirebilir veya mektubu iptal edebilirsiniz. İptal edilen mektup silinir. Mühürlenen mektubun metni değiştirilemez.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>E-posta adresim değişirse?</summary>
           <p>Eski adresinize hâlâ erişebiliyorsanız “Mektuplarım” bölümünden yeni adresinize geçebilirsiniz. Bekleyen mektuplar için yılda bir kez adresin hâlâ kullanılıp kullanılmadığını sorarız.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>Mektup teslim edilemezse?</summary>
           <p>Birkaç gün içinde dört kez daha deneriz. Yine olmazsa size haber veririz; 30 gün içinde yeni bir tarih seçebilirsiniz.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>10 yıl sonra gerçekten ulaşacak mı?</summary>
           <p>Bunun için çalışıyoruz ama garanti veremeyiz: o gün sitenin ve alıcının e-posta adresinin çalışıyor olması gerekir. Her gün yedek alırız ve sitenin kodu herkese açıktır. Sizin için çok değerli bir metnin kopyasını kendinizde de saklayın.</p>
         </details>
-        <details>
+        <details name="sorular">
           <summary>Bana istemediğim bir mektup gelirse?</summary>
           <p>Her mektubun altında “Bu siteden bir daha mektup alma” bağlantısı vardır. Onayladığınızda bu siteden o adrese bir daha mektup gönderilmez.</p>
         </details>
