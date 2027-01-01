@@ -84,6 +84,13 @@ function longDate(date) {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** Writes a date into a postmark, or clears it. */
+function stampDate(mark, date) {
+  const [day, month, year] = date ? longDate(date).split(' ') : ['', '', ''];
+  $('.mark-day', mark).textContent = date ? `${day} ${month.slice(0, 3).toLocaleUpperCase('tr-TR')}` : '';
+  $('.mark-year', mark).textContent = year;
+}
+
 function limitDate(input) {
   input.min = istanbulDate({ days: 1 });
   input.max = istanbulDate({ years: 10 });
@@ -281,9 +288,7 @@ function startWriting() {
     const custom = choice('when') === 'custom';
     $('#custom-date').hidden = !custom;
     const known = !custom || validDate(date);
-    const [day, month, year] = known ? longDate(deliverOn()).split(' ') : ['', '', ''];
-    $('#mark-day').textContent = known ? `${day} ${month.slice(0, 3).toLocaleUpperCase('tr-TR')}` : '';
-    $('#mark-year').textContent = year;
+    stampDate($('#postmark'), known ? deliverOn() : '');
     $('#when-text').textContent = known ? `${longDate(deliverOn())} günü, sabah 9’dan sonra yola çıkar.` : '';
   }
 
@@ -395,6 +400,7 @@ const STATUS = { sealed: 'Mühürlü', sending: 'Gönderiliyor', sent: 'Gönderi
 
 function signedOut(message = '') {
   $('#account').hidden = true;
+  $('#letters-aside').hidden = false;
   $('#letter-list').replaceChildren();
   $('#change-code').replaceChildren();
   $('#change-form').hidden = false;
@@ -411,6 +417,7 @@ async function loadLetters(quiet = false) {
     $('#login-form').hidden = true;
     $('#login-code').replaceChildren();
     $('#account').hidden = false;
+    $('#letters-aside').hidden = true;
     $('#account-email').textContent = email;
     $('#letter-list').replaceChildren(...letters.map(letterItem));
     $('#list-message').textContent = '';
@@ -600,12 +607,16 @@ function startLetters() {
 
 // --------------------------------------------------------------------- views
 
+const VIEW_HASHES = { home: '#anasayfa', write: '#yaz', done: '#yaz', letters: '#mektuplarim' };
 let currentView = '';
 
 function showView(name) {
+  if (name === currentView) {
+    return;
+  }
   const first = currentView === '';
   currentView = name;
-  for (const view of ['write', 'done', 'letters']) {
+  for (const view of Object.keys(VIEW_HASHES)) {
     $(`#${view}-view`).hidden = view !== name;
   }
   $$('[data-nav]').forEach((link) => {
@@ -615,10 +626,6 @@ function showView(name) {
       link.removeAttribute('aria-current');
     }
   });
-  const hash = name === 'letters' ? '#mektuplarim' : '#yaz';
-  if (!first && location.hash !== hash) {
-    history.replaceState(null, '', hash);
-  }
   if (!first) {
     window.scrollTo(0, 0);
     $(`#${name}-title`).focus({ preventScroll: true });
@@ -626,6 +633,47 @@ function showView(name) {
   if (name === 'letters' && $('#account').hidden && $('#login-code').childElementCount === 0) {
     loadLetters(true);
   }
+}
+
+/** Every hash that is not a view of its own, such as #sorular, is a place on the home page. */
+function followHash() {
+  const view = { '#yaz': 'write', '#mektuplarim': 'letters' }[location.hash] ?? 'home';
+  showView(view);
+  if (location.hash === '#anasayfa') {
+    window.scrollTo(0, 0);
+  } else if (view === 'home' && location.hash) {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+}
+
+/** Opens the writing view with a template; text that is already there is only replaced after asking. */
+function startFromTemplate(event) {
+  openWriting(event);
+  const template = $('#template');
+  template.value = event.currentTarget.dataset.template;
+  template.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function openWriting(event) {
+  event.preventDefault();
+  history.pushState(null, '', '#yaz');
+  showView('write');
+}
+
+/** The date chosen next to the sample letter moves its postmark and carries over to the form. */
+function startHome() {
+  $('.closing-mark').append($('.scene .postmark').cloneNode(true));
+  const choices = $$('[name=hero-when]');
+  const chosen = () => choices.find((choice) => choice.checked).value;
+  const show = () => stampDate($('.scene .postmark'), istanbulDate({ years: Number(chosen()) }));
+  choices.forEach((choice) => choice.addEventListener('change', show));
+  show();
+  $('[data-start]').addEventListener('click', (event) => {
+    openWriting(event);
+    const when = $(`#write-form [name=when][value="${chosen()}"]`);
+    when.checked = true;
+    when.dispatchEvent(new Event('change', { bubbles: true }));
+  });
 }
 
 async function showConfig() {
@@ -649,13 +697,14 @@ async function showConfig() {
 if ($('#block-form')) {
   startBlockPage($('#block-form'));
 } else {
-  const fromHash = () => showView(location.hash === '#mektuplarim' ? 'letters' : 'write');
+  startHome();
   startWriting();
   startLetters();
   $$('[data-open-privacy]').forEach((button) => button.addEventListener('click', () => $('#privacy').showModal()));
-  window.addEventListener('hashchange', fromHash);
+  $$('[data-template]').forEach((link) => link.addEventListener('click', startFromTemplate));
+  window.addEventListener('hashchange', followHash);
   // The same link clicked twice fires no hashchange, e.g. "Mektup yaz" after sealing.
-  $$('.top a').forEach((link) => link.addEventListener('click', () => { if (link.hash === location.hash) fromHash(); }));
-  fromHash();
+  $$('a[href^="#"]:not([data-template]):not([data-start])').forEach((link) => link.addEventListener('click', () => { if (link.hash === location.hash) followHash(); }));
+  followHash();
   showConfig();
 }

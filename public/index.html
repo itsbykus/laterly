@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Bugün bir mektup yazın, seçtiğiniz tarihte e-postayla teslim edilsin. Üyelik gerekmez.">
+  <meta name="description" content="Kendinize ya da sevdiğiniz birine mektup yazın, seçtiğiniz tarihte e-postayla teslim edilsin. Ücretsiz, üyelik gerekmez.">
   <title>Laterly - Zamanda Yolculuk!</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
@@ -27,13 +27,14 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#yaz">
+    <a class="brand" href="#anasayfa">
       <picture>
         <source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)">
         <img src="/logo.svg" width="160" height="36" alt="Laterly">
       </picture>
     </a>
     <nav aria-label="Sayfa bölümleri">
+      <a href="#anasayfa" data-nav="home">Anasayfa</a>
       <a href="#yaz" data-nav="write">Mektup yaz</a>
       <a href="#mektuplarim" data-nav="letters">Mektuplarım</a>
     </nav>
@@ -42,12 +43,247 @@
   <main class="page">
     <noscript><p class="panel">Mektup yazmak için tarayıcınızda JavaScript açık olmalı.</p></noscript>
 
-    <section id="write-view" aria-labelledby="write-title">
-      <h1 id="write-title" tabindex="-1">Bugün yazın, yıllar sonra okunsun.</h1>
-      <p class="lead">Mektubunuzu bir tarihe kadar saklarız, o gün e-postayla teslim ederiz. Üyelik ve şifre yok.</p>
+    <section id="home-view" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-text">
+            <h1 id="home-title" tabindex="-1">Bugün yazın, yıllar sonra okunsun.</h1>
+            <p class="lead">Kendinize ya da sevdiğiniz birine bir mektup yazın. Seçtiğiniz güne kadar saklarız, o gün e-postayla teslim ederiz.</p>
+            <fieldset class="hero-when">
+              <legend>Kaç yıl sonra okunsun?</legend>
+              <div class="choices">
+                <label><input type="radio" name="hero-when" value="1"> 1 yıl</label>
+                <label><input type="radio" name="hero-when" value="5"> 5 yıl</label>
+                <label><input type="radio" name="hero-when" value="10" checked> 10 yıl</label>
+              </div>
+            </fieldset>
+            <p class="actions">
+              <a class="button primary" href="#yaz" data-start>Mektup yaz</a>
+              <a class="button" href="#nasil-calisir">Nasıl çalışır?</a>
+            </p>
+          </div>
+          <figure class="scene">
+            <svg class="envelope-back" viewBox="0 0 600 560" aria-hidden="true" focusable="false">
+              <defs><pattern id="liner" width="72" height="15.3" patternUnits="userSpaceOnUse"><path d="M-18 12C-3 12 3 3.3 18 3.3S39 12 54 12S75 3.3 90 3.3"/></pattern></defs>
+              <path class="flap" d="M0 250 286 16Q300 6 314 16L600 250Z"/>
+              <path class="liner" d="M30 250 288 40Q300 31 312 40L570 250Z"/>
+              <path class="inside" d="M0 250H600V560H0Z"/>
+            </svg>
+            <div class="sample">
+              <div class="postmark" aria-hidden="true">
+                <svg viewBox="0 0 196 120" focusable="false">
+                  <defs>
+                    <path id="home-ring-top" d="M16.4 60A43.6 43.6 0 0 1 103.6 60"/>
+                    <path id="home-ring-bottom" d="M8.6 60A51.4 51.4 0 0 0 111.4 60"/>
+                  </defs>
+                  <g transform="rotate(-7 60 60)">
+                    <circle cx="60" cy="60" r="57"/>
+                    <circle cx="60" cy="60" r="37.5"/>
+                    <path class="cancel" d="M126 23c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 34c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 45c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 56c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 67c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 78c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 89c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 100c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7"/>
+                    <text class="ring-text"><textPath href="#home-ring-top" startOffset="50%">TESLİM TARİHİ</textPath></text>
+                    <text class="ring-text"><textPath href="#home-ring-bottom" startOffset="50%">LATERLY.TR</textPath></text>
+                    <text class="mark-day" x="60" y="58">1 OCA</text>
+                    <text class="mark-year" x="60" y="78">2037</text>
+                  </g>
+                </svg>
+              </div>
+              <blockquote>
+                <p>Sevgili ben,</p>
+                <p>Bunu yağmurlu bir ocak akşamında, mutfak masasında yazıyorum. Çay soğudu, sokak sessiz.</p>
+                <p>Kendime tek bir söz verdim. Tuttun mu?</p>
+              </blockquote>
+            </div>
+            <svg class="envelope-front" viewBox="0 0 600 310" aria-hidden="true" focusable="false">
+              <path class="side" d="M0 0 320 190 0 310ZM600 0 280 190 600 310Z"/>
+              <path class="pocket" d="M0 310 278 124Q300 110 322 124L600 310Z"/>
+            </svg>
+            <figcaption class="visually-hidden">Örnek mektup: açık bir zarftan çıkan, üzerinde teslim tarihi damgası olan bir sayfa.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="facts-band">
+        <ul class="wrap facts">
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M12 4v23c8 0 13-5 13-12M6 15.5l13-6M6 21.5l13-6"/></svg><div><strong>Ücretsiz</strong><span>Ödeme ve kart bilgisi yok, reklam yok.</span></div></li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M5 8h22v16H5ZM5 9l11 9l11-9"/></svg><div><strong>Üyeliksiz</strong><span>Şifre yok. E-postanıza gelen kod yeter.</span></div></li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 14h18v13H7ZM11 14V9a5 5 0 0 1 10 0v5M16 19v3"/></svg><div><strong>Şifreli saklanır</strong><span>Metin veritabanında açık durmaz.</span></div></li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M11 9l-7 7l7 7M21 9l7 7l-7 7M18 6l-4 20"/></svg><div><strong>Açık kaynak</strong><span>Kodunu isteyen inceleyebilir.</span></div></li>
+        </ul>
+      </div>
+
+      <section class="block paper" id="nasil-calisir" aria-labelledby="how-title">
+        <div class="wrap">
+          <h2 id="how-title">Dört adımda geleceğe</h2>
+          <ol class="steps">
+            <li>
+              <div class="vignette v-write" aria-hidden="true"><div class="mini-sheet"><p>Sevgili ben,</p><p>Bu yıl kendime tek</p><p>bir söz verdim<i></i></p><p></p></div></div>
+              <h3>Yazın</h3><p>Boş sayfayla ya da bir şablonla başlayın. En fazla 20.000 karakter yazabilirsiniz.</p>
+            </li>
+            <li>
+              <div class="vignette v-date" aria-hidden="true"><span>1 yıl</span><span>5 yıl</span><span class="on">10 yıl</span><span>Tarih seç</span></div>
+              <h3>Günü ve alıcıyı seçin</h3><p>Yarından 10 yıl sonrasına kadar bir gün. Mektup kendinize de gidebilir, başkasına da.</p>
+            </li>
+            <li>
+              <div class="vignette v-code" aria-hidden="true"><b>0</b><b>4</b><b>8</b><b>2</b><b>1</b><b>3</b></div>
+              <h3>Mühürleyin</h3><p>E-postanıza gelen 6 haneli kodu girin. Mektup artık şifreli olarak saklanır.</p>
+            </li>
+            <li>
+              <div class="vignette v-inbox" aria-hidden="true"><div class="mail"><span class="dot"></span><strong>Laterly</strong><em>09:07</em><span>Geçmişten bir mektubunuz var</span></div><div class="mail ghost"><span></span></div><div class="mail ghost"><span></span></div></div>
+              <h3>O gün okunsun</h3><p>Seçtiğiniz gün, sabah 9’dan sonra mektubun tamamı e-postayla yola çıkar.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="block" id="kime" aria-labelledby="who-title">
+        <div class="wrap">
+          <h2 id="who-title">Kime yazacaksınız?</h2>
+          <p class="lead">Bir pul seçin, o şablonla başlayın. Her kelimesini değiştirebilirsiniz.</p>
+          <ul class="stamps">
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="1">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art self">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="sun" d="M34 48a26 26 0 0 1 52 0Z"/><path class="a" d="M-10 58c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M-10 69c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M-10 80c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7"/></svg>
+                <strong>Kendime</strong>
+              </span></span></span>
+              <span class="stamp-text">Bugünkü aklınızı yıllar sonraki kendinize anlatın.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="7">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art child">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="fill" d="M72 8 96 34 66 58 46 26Z"/><path class="thin" d="M72 8 66 58M46 26 96 34"/><path class="a" d="M66 58c-4 14-14 6-20 14s-12 4-22 12"/></svg>
+                <strong>Çocuğuma</strong>
+              </span></span></span>
+              <span class="stamp-text">Okuyabileceği güne, şimdiden yazın.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="3">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art birthday">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="a" d="M36 40V66M60 34V66M84 40V66M20 70H100M20 82H100"/><path class="sun" d="M36 18c6 7 6 15 0 15s-6-8 0-15ZM60 12c6 7 6 15 0 15s-6-8 0-15ZM84 18c6 7 6 15 0 15s-6-8 0-15Z"/></svg>
+                <strong>Doğum günü</strong>
+              </span></span></span>
+              <span class="stamp-text">Aylar önceden düşündüğünüzü bilsin.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="4">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art anniversary">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><circle class="a" cx="48" cy="46" r="25"/><circle class="b" cx="73" cy="46" r="25"/><path class="a" d="M60.5 24.3A25 25 0 0 1 73 46"/></svg>
+                <strong>Yıldönümü</strong>
+              </span></span></span>
+              <span class="stamp-text">Bu yılı yazın, gelecek yıl birlikte okuyun.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="5">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art thanks">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="a" d="M60 88V52M60 76c-16 0-22-8-24-18M60 82c14 0 20-6 23-16"/><path class="fill" d="M38 14c8 2 13 6 14 10c2-8 5-13 8-16c3 3 6 8 8 16c1-4 6-8 14-10c2 24-6 38-22 38S36 38 38 14Z"/></svg>
+                <strong>Teşekkür</strong>
+              </span></span></span>
+              <span class="stamp-text">Beklemediği bir sabah ulaşsın.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="2">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art sorry">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="a" d="M6 48H114M18 48a42 34 0 0 1 84 0M39 48V23M60 48V14M81 48V23"/><path class="b" d="M-10 68c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M-10 80c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7"/></svg>
+                <strong>Özür</strong>
+              </span></span></span>
+              <span class="stamp-text">Acele etmeden yazın, zaman tanıyın.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="6">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art newyear">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="sun-line" d="M60 46V12M60 46 84 22M60 46H94M60 46 84 70M60 46V80M60 46 36 70M60 46H26M60 46 36 22"/><path class="b" d="M73 15 69 25M91 33 81 37M91 59 81 55M73 77 69 67M47 77 51 67M29 59 39 55M29 33 39 37M47 15 51 25"/></svg>
+                <strong>Yeni yıl</strong>
+              </span></span></span>
+              <span class="stamp-text">Bu yıldan bir şey saklayın.</span>
+            </a>
+          </li>
+          <li>
+            <a class="stamp-link" href="#yaz" data-template="0">
+              <span class="stamp-shadow"><span class="stamp"><span class="stamp-art blank">
+                <svg viewBox="0 0 120 92" aria-hidden="true" focusable="false"><path class="a" d="M24 26H96M24 40H96M24 54H96"/><path class="b" d="M24 68c9 0 12-6 18-6s9 6 18 6"/></svg>
+                <strong>Boş sayfa</strong>
+              </span></span></span>
+              <span class="stamp-text">Aklınızda başka bir şey varsa.</span>
+            </a>
+          </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="block night" id="beklerken" aria-labelledby="wait-title">
+        <div class="wrap">
+          <h2 id="wait-title">Mektubunuz beklerken</h2>
+          <p class="lead">Mühürledikten sonra bir şey yapmanız gerekmez. Arada şunlar olur:</p>
+          <ol class="timeline">
+            <li><span class="when">Bugün</span><h3>Mühürlenir</h3><p>Metin şifrelenir. Size teslim tarihini ve takip numarasını içeren bir özet göndeririz.</p></li>
+            <li><span class="when">Her gün</span><h3>Yedeklenir</h3><p>Veritabanının kopyası, sunucudan ayrı bir yerde de saklanır.</p></li>
+            <li><span class="when">Her yıl</span><h3>Adresiniz sorulur</h3><p>E-posta adreslerinin hâlâ kullanılıp kullanılmadığını sorarız. Değiştiyse güncellersiniz.</p></li>
+            <li><span class="when">O gün</span><h3>Yola çıkar</h3><p>Sabah 9’dan sonra gönderilir. Bir sorun çıkarsa dört kez daha denenir, olmazsa size haber verilir.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="block paper" id="sorular" aria-labelledby="faq-title">
+        <div class="wrap faq-grid">
+          <div class="faq-intro">
+            <h2 id="faq-title">Merak edilenler</h2>
+            <p class="lead">Mektubunuzu emanet etmeden önce bilmek isteyebilecekleriniz.</p>
+            <p><button type="button" data-open-privacy>Aydınlatma metnini oku</button></p>
+          </div>
+          <div class="faq">
+        <details open>
+          <summary>Ücretsiz mi?</summary>
+          <p>Evet. Mektup yazmak, saklamak ve teslim etmek ücretsizdir. Ödeme veya kart bilgisi istemeyiz, sitede reklam yoktur.</p>
+        </details>
+        <details>
+          <summary>Üye olmam gerekiyor mu?</summary>
+          <p>Hayır. Hesap ve şifre yoktur. Mektubu e-postanıza gelen 6 haneli kodla mühürlersiniz, sonra aynı yolla giriş yaparsınız.</p>
+        </details>
+        <details>
+          <summary>Mektubumu teslimden önce kim okuyabilir?</summary>
+          <p>Mektuplar sunucuda şifreli saklanır ve teslim edilmek üzere sistem tarafından açılır. Uçtan uca şifreleme değildir: sunucuya ve anahtara birlikte erişebilen biri mektupları okuyabilir. Alıcı, teslim gününe kadar mektuptan haberdar edilmez.</p>
+        </details>
+        <details>
+          <summary>Alıcı, mektubu kimin yazdığını görür mü?</summary>
+          <p>Evet. Mektupla birlikte e-posta adresinizi ve yazdığınız tarihi görür. E-postayı yanıtlarsa yanıtı size gelir.</p>
+        </details>
+        <details>
+          <summary>Fikrimi değiştirirsem ne olur?</summary>
+          <p>“Mektuplarım” bölümünden teslim tarihini değiştirebilir veya mektubu iptal edebilirsiniz. İptal edilen mektup silinir. Mühürlenen mektubun metni değiştirilemez.</p>
+        </details>
+        <details>
+          <summary>E-posta adresim değişirse?</summary>
+          <p>Eski adresinize hâlâ erişebiliyorsanız “Mektuplarım” bölümünden yeni adresinize geçebilirsiniz. Bekleyen mektuplar için yılda bir kez adresin hâlâ kullanılıp kullanılmadığını sorarız.</p>
+        </details>
+        <details>
+          <summary>Mektup teslim edilemezse?</summary>
+          <p>Birkaç gün içinde dört kez daha deneriz. Yine olmazsa size haber veririz; 30 gün içinde yeni bir tarih seçebilirsiniz.</p>
+        </details>
+        <details>
+          <summary>10 yıl sonra gerçekten ulaşacak mı?</summary>
+          <p>Bunun için çalışıyoruz ama garanti veremeyiz: o gün sitenin ve alıcının e-posta adresinin çalışıyor olması gerekir. Her gün yedek alırız ve sitenin kodu herkese açıktır. Sizin için çok değerli bir metnin kopyasını kendinizde de saklayın.</p>
+        </details>
+        <details>
+          <summary>Bana istemediğim bir mektup gelirse?</summary>
+          <p>Her mektubun altında “Bu siteden bir daha mektup alma” bağlantısı vardır. Onayladığınızda bu siteden o adrese bir daha mektup gönderilmez.</p>
+        </details>
+        </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="write-view" aria-labelledby="write-title" hidden>
+      <h1 id="write-title" tabindex="-1">Mektubunuzu yazın</h1>
+      <p class="lead">Mühürleyene kadar her şeyi değiştirebilirsiniz. Yazdıklarınız, siz göndermeden bu sayfadan çıkmaz.</p>
 
       <form id="write-form" novalidate>
-        <fieldset id="write-fields" class="bare">
+        <fieldset id="write-fields" class="desk-grid">
           <legend class="visually-hidden">Mektubunuz</legend>
 
           <div class="sheet">
@@ -68,8 +304,8 @@
                     <path class="cancel" d="M126 23c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 34c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 45c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 56c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 67c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 78c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 89c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7M126 100c9 0 12-7 21-7s12 7 21 7s12-7 21-7s12 7 21 7s12-7 21-7"/>
                     <text class="ring-text"><textPath href="#ring-top" startOffset="50%">TESLİM TARİHİ</textPath></text>
                     <text class="ring-text"><textPath href="#ring-bottom" startOffset="50%">LATERLY.TR</textPath></text>
-                    <text class="mark-day" id="mark-day" x="60" y="58"></text>
-                    <text class="mark-year" id="mark-year" x="60" y="78"></text>
+                    <text class="mark-day" x="60" y="58"></text>
+                    <text class="mark-year" x="60" y="78"></text>
                   </g>
                 </svg>
               </div>
@@ -82,6 +318,7 @@
             </p>
           </div>
 
+          <div class="side-panel">
           <div class="details">
             <fieldset class="group">
               <legend>Ne zaman teslim edilsin?</legend>
@@ -125,6 +362,7 @@
           <p class="message" role="alert"></p>
           <button type="submit" class="primary">Mühürle</button>
           <p class="hint">Mektuplar sunucuda şifreli saklanır ve teslim edilmek üzere sistem tarafından açılır. <button type="button" class="link" data-open-privacy>Aydınlatma metni</button></p>
+          </div>
         </fieldset>
       </form>
 
@@ -147,6 +385,8 @@
     <section id="letters-view" aria-labelledby="letters-title" hidden>
       <h1 id="letters-title" tabindex="-1">Mektuplarım</h1>
 
+      <div class="letters-grid">
+      <div>
       <form id="login-form" class="panel" novalidate>
         <p>Mektuplarınızı yazarken kullandığınız adresi girin; size bir giriş kodu gönderelim.</p>
         <div class="field">
@@ -157,6 +397,17 @@
         <button type="submit" class="primary">Giriş kodu gönder</button>
       </form>
       <div id="login-code"></div>
+      </div>
+      <aside class="letters-aside" id="letters-aside">
+        <h2>Burada neler yapabilirsiniz?</h2>
+        <ul>
+          <li><strong>Bekleyenleri görün.</strong> Alıcıyı, teslim tarihini ve durumu listeler. Mektubun metni burada gösterilmez.</li>
+          <li><strong>Tarihi değiştirin.</strong> Yarından 10 yıl sonrasına kadar yeni bir gün seçin.</li>
+          <li><strong>İptal edin.</strong> Teslim edilmemiş bir mektubu kalıcı olarak silin.</li>
+          <li><strong>Adresinizi taşıyın.</strong> Yeni bir e-postaya geçtiyseniz mektuplarınız da sizinle gelsin.</li>
+        </ul>
+      </aside>
+      </div>
 
       <div id="account" hidden>
         <p class="account-line"><span id="account-email"></span> <button type="button" class="link" id="logout">Çıkış yap</button></p>
@@ -182,6 +433,13 @@
   </main>
 
   <footer class="bottom">
+    <div class="closing">
+      <div>
+        <h2>2037’de okunacak bir şey yazın.</h2>
+        <a class="button primary" href="#yaz">Mektup yaz</a>
+      </div>
+      <div class="closing-mark" aria-hidden="true"></div>
+    </div>
     <div class="waves" aria-hidden="true"></div>
     <div class="bottom-row">
       <img src="/logo-dark.svg" width="142" height="32" alt="Laterly">
